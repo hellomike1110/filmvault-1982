@@ -221,15 +221,14 @@ async function loadStills(x) {
   const box = $('#stills'), note = $('#stillsNote');
   if (x.stills && x.stills.length) { box.innerHTML = stillsHTML(x.stills); return; }
 }
-let TN = {pool: 'missed', pick: null};
+let TN = {pool: 'movie', pick: null, timer: null};
 function openTonight() {
   panel(`<div class="tonight">
     <div class="eyebrow">TONIGHT'S FEATURE</div>
     <h2 style="margin-top:8px">今晚看什么？</h2>
     <div class="seg center" id="tnPool">
-      <button data-v="missed" class="${TN.pool === 'missed' ? 'on' : ''}">从想看电影里抽</button>
-      <button data-v="watched" class="${TN.pool === 'watched' ? 'on' : ''}">重温看过的经典</button>
-      <button data-v="tv" class="${TN.pool === 'tv' ? 'on' : ''}">挑一部剧</button>
+      <button data-v="movie" class="${TN.pool === 'movie' ? 'on' : ''}">重温电影</button>
+      <button data-v="tv" class="${TN.pool === 'tv' ? 'on' : ''}">重温一部剧</button>
     </div>
     <div class="reel" id="reel"></div>
     <h3 id="tnTitle">&nbsp;</h3>
@@ -244,8 +243,10 @@ function openTonight() {
   spin();
 }
 function spin() {
-  let pool = ITEMS.filter(x => x.chapter === TN.pool && x.poster);
-  if (TN.pool === 'watched') pool = pool.filter(x => (x.rating || 0) >= 7.8);
+  clearTimeout(TN.timer);
+  TN.pick = null;
+  $('#tnTitle').textContent = $('#tnSub').textContent = ' ';
+  const pool = ITEMS.filter(x => x.type === TN.pool);
   if (!pool.length) return;
   const reel = $('#reel'); reel.classList.add('spinning');
   $('#tnOpen').disabled = true; $('#tnSpin').disabled = true;
@@ -253,7 +254,7 @@ function spin() {
   const tick = () => {
     const x = pool[Math.random() * pool.length | 0];
     reel.innerHTML = `<img src="${esc(x.poster)}" alt="">`;
-    if (++n < total) setTimeout(tick, 40 + n * n * 1.6);
+    if (++n < total) TN.timer = setTimeout(tick, 40 + n * n * 1.6);
     else {
       reel.classList.remove('spinning'); TN.pick = x;
       $('#tnTitle').textContent = x.title;
