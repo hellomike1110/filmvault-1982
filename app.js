@@ -20,6 +20,25 @@ let USER = {added: [], edits: {}, deleted: [], cache: {}, settings: {}};
 let SERVER = false;
 let ITEMS = [];
 
+const aliases={
+ '克里斯托弗·诺兰':'Christopher Nolan 诺蘭 諾蘭',
+ '詹姆斯·卡梅隆':'James Cameron 卡麦隆','史蒂文·斯皮尔伯格':'Steven Spielberg 斯皮尔博格 史蒂芬斯皮尔伯格',
+ '大卫·芬奇':'David Fincher','马丁·斯科塞斯':'Martin Scorsese 马丁斯科西斯','昆汀·塔伦蒂诺':'Quentin Tarantino 昆汀塔伦提诺',
+ '丹尼斯·维伦纽瓦':'Denis Villeneuve 丹尼维伦纽瓦','雷德利·斯科特':'Ridley Scott 雷利斯科特',
+ '彼得·杰克逊':'Peter Jackson','迈克尔·贝':'Michael Bay','吕克·贝松':'Luc Besson','盖·里奇':'Guy Ritchie',
+ '宫崎骏':'Hayao Miyazaki 宮崎駿','吴宇森':'John Woo','李安':'Ang Lee','奉俊昊':'Bong Joon Ho','温子仁':'James Wan',
+ '克林特·伊斯特伍德':'Clint Eastwood','蒂姆·波顿':'Tim Burton','韦斯·安德森':'Wes Anderson','扎克·施奈德':'Zack Snyder',
+ '沃卓斯基':'Wachowski','安东尼·罗素':'Anthony Russo 罗素兄弟','乔·罗素':'Joe Russo','克里斯托弗·麦奎里':'Christopher McQuarrie',
+ '史蒂文·索德伯格':'Steven Soderbergh','文斯·吉里根':'Vince Gilligan','布莱恩·德·帕尔马':'Brian De Palma','朴赞郁':'Park Chan Wook',
+ '萨姆·门德斯':'Sam Mendes','乔治·米勒':'George Miller','罗兰·艾默里奇':'Roland Emmerich','大卫·阿耶':'David Ayer',
+ '詹姆斯·曼高德':'James Mangold','阿方索·卡隆':'Alfonso Cuaron','乔恩·费儒':'Jon Favreau','达米恩·查泽雷':'Damien Chazelle'
+};
+function fold(v){return String(v||'').normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')}
+function indexTitle(it){
+ const other=Object.keys(aliases).filter(n=>(it.director||'').includes(n)).map(n=>aliases[n]);
+ return [it.title,it.en,it.year,it.director,...it.cast,...it.genres,...other].map(fold);
+}
+function matches(x){return S.q.split(/\s+/).map(fold).every(t=>x._search.some(v=>v.includes(t)))}
 function rebuild() {
   const del = new Set(USER.deleted);
   ITEMS = [...BASE, ...USER.added.map((x, i) => ({...x, _order: 10000 + i, _user: true}))]
@@ -33,7 +52,7 @@ function rebuild() {
       it.type = it.chapter === 'tv' ? 'tv' : (it.type || 'movie');
       it.genres = it.genres || [];
       it.cast = it.cast || [];
-      it._search = [it.title, it.en, it.year, it.director, ...(it.cast || []), ...(it.genres || [])].join(' ').toLowerCase();
+      it._search = indexTitle(it);
       return it;
     });
 }
@@ -48,7 +67,7 @@ function passFilters(x, skip) {
   const score=+$('#score').value;
   if(score<0?x.rating:score>0&&!(x.rating>=score))return false;
   if (!inTab(x)) return false;
-  if (S.q && !S.q.split(/\s+/).every(t => x._search.includes(t))) return false;
+  if (S.q && !matches(x)) return false;
   if (skip !== 'years' && S.years.size && !S.years.has(x.year)) return false;
   if (skip !== 'genres' && S.genres.size && !x.genres.some(g => S.genres.has(g))) return false;
   return true;
@@ -75,7 +94,7 @@ function cardHTML(x, i) {
   return `<article class="m" data-id="${x.id}" style="animation-delay:${Math.min(i, 24) * 18}ms">
     <div class="pw">${badge}${tb}${posterHTML(x)}</div>
     <div class="mt" title="${esc(x.title)}">${esc(x.title)}</div>
-    <div class="ms">${esc(sub)}</div></article>`;
+    <div class="ms">${esc(S.q && x.director ? sub+" · "+x.director : sub)}</div></article>`;
 }
 function gridHTML(list, startIdx = 0) { return `<div class="grid">${list.map((x, i) => cardHTML(x, startIdx + i)).join('')}</div>`; }
 
@@ -83,6 +102,15 @@ function render() {
   const list = ITEMS.filter(x => passFilters(x)).sort(sorter);
   VISIBLE = [];
   const main = $('#main');
+  main.classList.toggle('searching',!!S.q);
+  if(S.q){
+    VISIBLE=list;
+    const all=ITEMS.filter(matches).length;
+    main.innerHTML=(all>list.length?'<button id="globalSearch">清除筛选，查看全部 '+all+' 部匹配作品</button>':'')+
+    (list.length?gridHTML(list):'<div class="empty"><b>没有找到匹配作品</b>试试片名中的几个字或导演姓氏</div>');
+    if($('#globalSearch'))$('#globalSearch').onclick=()=>{S.years.clear();S.genres.clear();S.tab='all';$('#score').value='0';render()};
+    renderChrome();return;
+  }
   if (!list.length) {
     main.innerHTML = `<div class="empty"><b>没有找到符合条件的影片</b>试试换个关键词，或清除年份 / 类型筛选。</div>`;
     renderChrome(); return;
@@ -116,7 +144,7 @@ function renderChrome() {
   // tabs counts
   $$('#tabs button').forEach(b => {
     const t = b.dataset.tab;
-    const n = ITEMS.filter(x => t === 'all' || t===x.type || x.chapter === t).length;
+    const n = ITEMS.filter(x => (!S.q || matches(x)) && (t === 'all' || t===x.type || x.chapter === t)).length;
     b.innerHTML = `${t === 'all' ? '全部' : CH[t]}<i>${n}</i>`;
     b.classList.toggle('on', t === S.tab);
   });
@@ -355,7 +383,23 @@ function filterBy(fn) { ['#detail', '#panel'].forEach(hide); fn(); render(); $('
 function bind() {
   $('#main').addEventListener('click', e => { const m = e.target.closest('.m'); if (m) openDetail(m.dataset.id); });
   $('#tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.tab = b.dataset.tab; render(); };
-  let qt; $('#q').oninput = e => { clearTimeout(qt); qt = setTimeout(() => { S.q = e.target.value.trim().toLowerCase(); render(); }, 120); };
+  const q=$('#q');
+  let composing=false;
+  function query(submit=false){
+    const value=q.value.trim().toLowerCase();
+    if(value!==S.q){S.q=value;render()}
+    if(submit){
+      q.blur();$('#filters').classList.remove('open');$('#btnFilter').classList.remove('on');
+      $('#bar').scrollIntoView({block:'start',behavior:'instant'});
+    }
+  }
+  q.oncompositionstart=()=>{composing=true};
+  q.oncompositionend=()=>{composing=false;query()};
+  q.oninput=e=>{if(!composing&&!e.isComposing)query()};
+  q.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!composing&&e.keyCode!==229){e.preventDefault();query(true)}};
+  $('#lookup').onclick=()=>query(true);
+  $('.search svg').onclick=()=>q.focus();
+  $('#activeLine').setAttribute('aria-live','polite');
   $('#score').onchange=render;
   $('#sort').onchange = e => { S.sort = e.target.value; render(); };
   $('#btnFilter').onclick = () => { $('#filters').classList.toggle('open'); $('#btnFilter').classList.toggle('on'); };

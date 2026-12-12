@@ -317,3 +317,8 @@ body{font-size:16px}
 @media(min-width:510px) and (max-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.stills{grid-template-columns:repeat(3,minmax(0,1fr))}.tabs button{flex:1 0 auto}.d-people span{color:#bdb09e}}
 .d-actions a.btn,.d-actions a.btn:visited{color:#e2dccf;text-decoration:none}
+
+.search svg{pointer-events:none}.search input{padding-right:67px}
+#lookup{position:absolute;right:4px;top:50%;transform:translateY(-50%);height:calc(100% - 6px);border-radius:24px;color:#211907;background:var(--gold);font-size:14px;padding:0 14px}
+#main.searching{padding-top:18px}.searching .group{margin-top:0}.searching .ms{white-space:normal}
+#globalSearch{display:block;color:var(--gold2);margin:15px auto;padding:10px 16px;border:1px solid var(--gold);border-radius:24px}
