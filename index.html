@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100e0b"><title>观影档案 · Family Cinema</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="grain"></div>
+
+<header class="hero" id="hero">
+  <div class="hero-wall" id="heroWall"></div>
+  <div class="hero-shade"></div>
+  <div class="hero-inner">
+    <div class="eyebrow">A FAMILY CINEMA CHRONICLE · <span id="yearSpan">1982—2026</span></div>
+    <h1>观影档案</h1>
+    <p class="hero-sub">两代人、四十多年的银幕记忆，全部收藏在这里。</p>
+    <div class="stats" id="stats"></div>
+    <div class="hero-actions">
+      <button class="btn gold" id="btnTonight">今晚看什么</button>
+      <button class="btn ghost" id="btnStats">观影统计</button>
+      <button class="btn ghost" id="btnReview">年度回顾</button>
+    </div>
+  </div>
+</header>
+
+<nav class="bar" id="bar">
+  <div class="bar-row">
+    <div class="tabs" id="tabs">
+      <button data-tab="all" class="on">全部</button>
+      <button data-tab="movie">电影</button><button data-tab="watched">看过的电影</button>
+      <button data-tab="missed">待补高分片</button>
+      <button data-tab="tv">电视剧</button>
+    </div>
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" placeholder="搜索片名、导演、演员" autocomplete="off">
+    </div>
+    <select class="sel" id="score" aria-label="评分筛选"><option value="0">全部评分</option><option value="9">★ 9 分及以上</option><option value="8.5">★ 8.5 分及以上</option><option value="8">★ 8 分及以上</option><option value="7.5">★ 7.5 分及以上</option><option value="7">★ 7 分及以上</option><option value="6">★ 6 分及以上</option><option value="-1">暂无评分</option></select>
+    <select id="sort" class="sel" title="排序">
+      <option value="year-desc">年份 新→旧</option>
+      <option value="year-asc">年份 旧→新</option>
+      <option value="rating">评分 高→低</option>
+      <option value="added">最近添加</option>
+      <option value="title">片名</option>
+    </select>
+    <button class="icon-btn" id="btnFilter" title="年份 / 类型筛选">
+      <svg viewBox="0 0 24 24"><path d="M3 5h18M6 12h12M10 19h4"/></svg><span>筛选</span><b id="filterBadge"></b>
+    </button>
+  </div>
+  <div class="filters" id="filters">
+    <div class="f-block">
+      <div class="f-head"><span>上映年份</span>
+        <div class="f-tools" id="decades"></div>
+        <button class="link" id="clearYears">清除</button>
+      </div>
+      <div class="years" id="years"></div>
+    </div>
+    <div class="f-block">
+      <div class="f-head"><span>类型</span><button class="link" id="clearGenres">清除</button></div>
+      <div class="genres" id="genres"></div>
+    </div>
+  </div>
+  <div class="active-line" id="activeLine"></div>
+</nav>
+
+<main id="main"></main>
+<footer class="foot">观影档案 · 家庭放映室 · 原评分来自 IMDb · 新增资料及部分图片来自 TMDB，本站未经 TMDB 认证或认可</footer>
+
+<!-- 详情卡片 -->
+<div class="overlay" id="detail" hidden>
+  <div class="modal detail-modal" role="dialog">
+    <button class="x" data-close>✕</button>
+    <button class="nav prev" id="dPrev" title="上一部 (←)">‹</button>
+    <button class="nav next" id="dNext" title="下一部 (→)">›</button>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<!-- 通用弹窗（统计 / 年度回顾 / 今晚看什么 / 设置 / 编辑） -->
+<div class="overlay" id="panel" hidden>
+  <div class="modal panel-modal">
+    <button class="x" data-close>✕</button>
+    <div id="panelBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<button hidden id="up">回到筛选</button><script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

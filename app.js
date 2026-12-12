@@ -1,0 +1,422 @@
+/* 家庭观影档案 · app.js */
+(() => {
+'use strict';
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GENRES = ['动作','冒险','科幻','奇幻','剧情','喜剧','爱情','悬疑','惊悚','犯罪','战争','历史','传记','动画','家庭','恐怖','灾难','音乐','西部','运动','纪录'];
+const CH = {movie:'电影',watched:'已看电影', missed:'想看电影', tv:'电视剧'};
+const CH_EN = {watched:'CHAPTER 1 · WATCHED FILMS', missed:'CHAPTER 2 · MUST-WATCH FILMS', tv:'CHAPTER 3 · TV SERIES'};
+const CH_DESC = {
+  watched:'本人与父亲的电影记录合并去重，按上映年份归档。',
+  missed:'档案里还没出现过的高分佳作——随时可以“抽一部”今晚就看。',
+  tv:'已收藏的电视剧，首播年份与播出跨度一并记录。'
+};
+const NOW_YEAR = new Date().getFullYear();
+
+/* ---------------- 数据 ---------------- */
+const BASE = (window.ARCHIVE || []).map((x, i) => ({...x, _order: i}));
+let USER = {added: [], edits: {}, deleted: [], cache: {}, settings: {}};
+let SERVER = false;
+let ITEMS = [];
+
+function rebuild() {
+  const del = new Set(USER.deleted);
+  ITEMS = [...BASE, ...USER.added.map((x, i) => ({...x, _order: 10000 + i, _user: true}))]
+    .filter(x => !del.has(x.id))
+    .map(x => {
+      const e = USER.edits[x.id] || {};
+      const c = USER.cache[x.id] || {};
+      const it = {...x, ...e};
+      if ((!it.stills || !it.stills.length) && c.stills && c.stills.length) it.stills = c.stills;
+      if (!it.synopsis && c.synopsis) it.synopsis = c.synopsis;
+      it.type = it.chapter === 'tv' ? 'tv' : (it.type || 'movie');
+      it.genres = it.genres || [];
+      it.cast = it.cast || [];
+      it._search = [it.title, it.en, it.year, it.director, ...(it.cast || []), ...(it.genres || [])].join(' ').toLowerCase();
+      return it;
+    });
+}
+const byId = id => ITEMS.find(x => x.id === id);
+
+/* ---------------- 状态 ---------------- */
+const S = {tab: 'all', q: '', years: new Set(), genres: new Set(), sort: 'year-desc'};
+let VISIBLE = [];
+
+function inTab(x) { return S.tab === 'all' || S.tab===x.type || x.chapter === S.tab; }
+function passFilters(x, skip) {
+  const score=+$('#score').value;
+  if(score<0?x.rating:score>0&&!(x.rating>=score))return false;
+  if (!inTab(x)) return false;
+  if (S.q && !S.q.split(/\s+/).every(t => x._search.includes(t))) return false;
+  if (skip !== 'years' && S.years.size && !S.years.has(x.year)) return false;
+  if (skip !== 'genres' && S.genres.size && !x.genres.some(g => S.genres.has(g))) return false;
+  return true;
+}
+function sorter(a, b) {
+  switch (S.sort) {
+    case 'year-asc': return a.year - b.year || (b.rating || 0) - (a.rating || 0);
+    case 'rating': return (b.rating || 0) - (a.rating || 0) || b.year - a.year;
+    case 'added': return (b.addedAt || b._order) - (a.addedAt || a._order);
+    case 'title': return a.title.localeCompare(b.title, 'zh-CN');
+    default: return b.year - a.year || (b.rating || 0) - (a.rating || 0);
+  }
+}
+
+/* ---------------- 渲染：卡片 ---------------- */
+function posterHTML(x) {
+  const fb = `<div class="fallback"><b>${esc(x.title)}</b><em>${esc(x.en || '')} · ${x.year || ''}</em></div>`;
+  return x.poster ? `<img src="${esc(x.poster)}" alt="${esc(x.title)}" loading="lazy" decoding="async" onerror="this.outerHTML=this.nextElementSibling.innerHTML"><template>${fb}</template>` : fb;
+}
+function cardHTML(x, i) {
+  const sub = x.chapter === 'tv' ? (x.run || x.year) : [x.year, x.genres[0]].filter(Boolean).join(' · ');
+  const badge = x.rating ? `<span class="badge">★ ${Number(x.rating).toFixed(1)}</span>` : '';
+  const tb = x.chapter === 'tv' ? '<span class="badge tv">剧集</span>' : (x._user && Date.now() - (x.addedAt || 0) < 7 * 864e5 ? '<span class="badge new">NEW</span>' : '');
+  return `<article class="m" data-id="${x.id}" style="animation-delay:${Math.min(i, 24) * 18}ms">
+    <div class="pw">${badge}${tb}${posterHTML(x)}</div>
+    <div class="mt" title="${esc(x.title)}">${esc(x.title)}</div>
+    <div class="ms">${esc(sub)}</div></article>`;
+}
+function gridHTML(list, startIdx = 0) { return `<div class="grid">${list.map((x, i) => cardHTML(x, startIdx + i)).join('')}</div>`; }
+
+function render() {
+  const list = ITEMS.filter(x => passFilters(x)).sort(sorter);
+  VISIBLE = [];
+  const main = $('#main');
+  if (!list.length) {
+    main.innerHTML = `<div class="empty"><b>没有找到符合条件的影片</b>试试换个关键词，或清除年份 / 类型筛选。</div>`;
+    renderChrome(); return;
+  }
+  const byYear = S.sort === 'year-desc' || S.sort === 'year-asc';
+  const chapters = S.tab === 'all' ? ['watched', 'missed', 'tv'] : S.tab==='movie'?['watched','missed']:[S.tab];
+  let html = '', idx = 0;
+  for (const ch of chapters) {
+    const part = list.filter(x => x.chapter === ch);
+    if (!part.length) continue;
+    if (S.tab === 'all' || true) html += `<section class="chapter-banner"><div class="eyebrow">${CH_EN[ch]}</div><h2>${CH[ch]} <span class="muted" style="font-size:.55em">${part.length} 部</span></h2><p>${CH_DESC[ch]}</p></section>`;
+    if (byYear && ch === 'watched') {
+      const groups = new Map();
+      part.forEach(x => { if (!groups.has(x.year)) groups.set(x.year, []); groups.get(x.year).push(x); });
+      for (const [y, g] of groups) {
+        const avg = g.filter(x => x.rating).reduce((s, x, _, a) => s + x.rating / a.length, 0);
+        html += `<section class="group"><div class="group-head"><h3>${y}</h3><span class="gn">ANNUAL COLLECTION · ${g.length} ${g.length > 1 ? 'FILMS' : 'FILM'}</span><span class="gsub">${avg ? '平均评分 ' + avg.toFixed(1) : ''}</span></div>${gridHTML(g, idx)}</section>`;
+        VISIBLE.push(...g); idx += g.length;
+      }
+    } else {
+      html += `<section class="group">${gridHTML(part, idx)}</section>`;
+      VISIBLE.push(...part); idx += part.length;
+    }
+  }
+  main.innerHTML = html;
+  renderChrome();
+}
+
+/* ---------------- 渲染：筛选条 ---------------- */
+function renderChrome() {
+  // tabs counts
+  $$('#tabs button').forEach(b => {
+    const t = b.dataset.tab;
+    const n = ITEMS.filter(x => t === 'all' || t===x.type || x.chapter === t).length;
+    b.innerHTML = `${t === 'all' ? '全部' : CH[t]}<i>${n}</i>`;
+    b.classList.toggle('on', t === S.tab);
+  });
+  // years
+  const pool = ITEMS.filter(x => passFilters(x, 'years'));
+  const cnt = {};
+  pool.forEach(x => cnt[x.year] = (cnt[x.year] || 0) + 1);
+  const allYears = ITEMS.map(x => x.year).filter(Boolean);
+  const minY = Math.min(1982, ...allYears), maxY = Math.max(NOW_YEAR, ...allYears);
+  let yh = '';
+  for (let y = maxY; y >= minY; y--) yh += `<button class="chip ${S.years.has(y) ? 'on' : ''} ${cnt[y] ? '' : 'zero'}" data-y="${y}">${y}<i>${cnt[y] || 0} 部</i></button>`;
+  $('#years').innerHTML = yh;
+  const decs = [];
+  for (let d = Math.floor(maxY / 10) * 10; d >= Math.floor(minY / 10) * 10; d -= 10) decs.push(d);
+  $('#decades').innerHTML = decs.map(d => `<button data-d="${d}">${String(d).slice(2)}年代</button>`).join('');
+  // genres
+  const gpool = ITEMS.filter(x => passFilters(x, 'genres'));
+  const gc = {};
+  gpool.forEach(x => x.genres.forEach(g => gc[g] = (gc[g] || 0) + 1));
+  $('#genres').innerHTML = GENRES.filter(g => gc[g] || S.genres.has(g)).sort((a, b) => (gc[b] || 0) - (gc[a] || 0))
+    .map(g => `<button class="chip ${S.genres.has(g) ? 'on' : ''}" data-g="${g}">${g}<i>${gc[g] || 0}</i></button>`).join('');
+  // active tags
+  const n = S.years.size + S.genres.size;
+  $('#filterBadge').textContent = n || '';
+  const tags = [];
+  if (+$('#score').value) tags.push('<span class="tag">'+$('#score').selectedOptions[0].text+'<button data-rscore>✕</button></span>');
+  [...S.years].sort((a, b) => b - a).forEach(y => tags.push(`<span class="tag">${y} 年<button data-ry="${y}">✕</button></span>`));
+  [...S.genres].forEach(g => tags.push(`<span class="tag">${g}<button data-rg="${g}">✕</button></span>`));
+  if (S.q) tags.push(`<span class="tag">“${esc(S.q)}”<button data-rq>✕</button></span>`);
+  const total = VISIBLE.length;
+  $('#activeLine').innerHTML = tags.length ? `<span>共 ${total} 部</span>${tags.join('')}<button class="link" data-rall>全部清除</button>` : '';
+}
+
+function renderHero() {
+  const watched = ITEMS.filter(x => x.chapter === 'watched');
+  const tv = ITEMS.filter(x => x.chapter === 'tv');
+  const missed = ITEMS.filter(x => x.chapter === 'missed');
+  const years = ITEMS.map(x => x.year).filter(Boolean);
+  const hours = Math.round([...watched].reduce((s, x) => s + (x.runtime || 115), 0) / 60);
+  $('#yearSpan').textContent = `${Math.min(...years)}—${Math.max(NOW_YEAR, ...years)}`;
+  $('#stats').innerHTML = [
+    [watched.length, '看过的电影'], [tv.length, '看过的电视剧'], [missed.length, '想看电影'], [hours.toLocaleString(), '小时银幕时光']
+  ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+  const withP = ITEMS.filter(x => x.poster);
+  const pick = shuffle([...withP]).slice(0, 32);
+  $('#heroWall').innerHTML = pick.map(x => `<img src="${esc(x.poster)}" alt="" loading="lazy">`).join('');
+}
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* ---------------- 详情卡片 ---------------- */
+let CUR = null;
+function openDetail(id) {
+  const x = byId(id); if (!x) return;
+  CUR = id;
+  const kind = x.chapter === 'tv' ? 'TV SERIES · 电视剧' : x.chapter === 'missed' ? 'MUST-WATCH · 想看电影' : 'FILM · 看过的电影';
+  const meta = [
+    x.rating ? `<span class="pill score">★ ${x.source==='TMDB'?'TMDB':'IMDb'} ${Number(x.rating).toFixed(1)}</span>` : '',
+    x.myRating ? `<span class="pill score">我的评分 ${x.myRating}</span>` : '',
+    `<span class="pill">${x.chapter === 'tv' ? esc(x.run || x.year) : x.year}</span>`,
+    x.country ? `<span class="pill">${esc(x.country)}</span>` : '',
+    x.runtime ? `<span class="pill">${x.runtime} 分钟${x.chapter === 'tv' ? ' / 集' : ''}</span>` : '',
+    ...x.genres.map(g => `<span class="pill g" data-genre="${g}">${g}</span>`)
+  ].join('');
+  const people = [
+    x.director ? `<div><span>${x.chapter === 'tv' ? '主创' : '导演'}</span>${esc(x.director)}</div>` : '',
+    x.cast.length ? `<div><span>主演</span>${x.cast.map(esc).join(' / ')}</div>` : ''
+  ].join('');
+  $('#detailBody').innerHTML = `
+    <div class="d-hero">
+      <div class="d-bg" style="background-image:url('${esc(x.poster || '')}')"></div>
+      <div class="d-poster">${posterHTML(x)}</div>
+      <div class="d-info">
+        <div class="d-kind">${kind}</div>
+        <h2>${esc(x.title)}</h2>
+        <div class="d-en">${esc(x.en || '')}</div>
+        ${x.tagline ? `<p class="d-tagline">「${esc(x.tagline)}」</p>` : ''}
+        <div class="d-meta">${meta}</div>
+        <div class="d-people">${people}</div>
+      </div>
+    </div>
+    <div class="d-body">
+      <div class="d-sec">剧照与宣传图 STILLS</div>
+      <div class="stills" id="stills"></div>
+      <div class="stills-note" id="stillsNote"></div>
+      <div class="d-sec">故事简介 STORY</div>
+      <p class="d-syn">${esc(x.synopsis || '暂无简介。可以点击下方「编辑」自己写一段，或在设置中填入 TMDB 密钥后自动获取。')}</p>
+      ${x.note ? `<div class="d-sec">家庭笔记 NOTES</div><p class="d-syn">${esc(x.note)}</p>` : ''}
+      <div class="d-actions"><button id="share" class="btn gold small">分享这部作品</button>
+        <a class="btn ghost small" target="_blank" rel="noopener" href="https://search.douban.com/movie/subject_search?search_text=${encodeURIComponent(x.title)}">豆瓣</a>
+        <a class="btn ghost small" target="_blank" rel="noopener" href="https://www.imdb.com/find/?q=${encodeURIComponent((x.en || x.title) + ' ' + (x.year || ''))}">IMDb</a>
+        <span class="sp"></span>
+      </div>
+    </div>`;
+  show('#detail');
+  $('#detail').scrollTop = 0;
+  loadStills(x); history.replaceState(null,"","#"+id);
+}
+function stillsHTML(list) {
+  return list.slice(0, 3).map(u => `<div class="still" data-full="${esc(u)}"><img src="${esc(u)}" alt="剧照" loading="lazy" onerror="this.parentNode.remove()"></div>`).join('');
+}
+async function loadStills(x) {
+  const box = $('#stills'), note = $('#stillsNote');
+  if (x.stills && x.stills.length) { box.innerHTML = stillsHTML(x.stills); return; }
+}
+let TN = {pool: 'missed', pick: null};
+function openTonight() {
+  panel(`<div class="tonight">
+    <div class="eyebrow">TONIGHT'S FEATURE</div>
+    <h2 style="margin-top:8px">今晚看什么？</h2>
+    <div class="seg center" id="tnPool">
+      <button data-v="missed" class="${TN.pool === 'missed' ? 'on' : ''}">从想看电影里抽</button>
+      <button data-v="watched" class="${TN.pool === 'watched' ? 'on' : ''}">重温看过的经典</button>
+      <button data-v="tv" class="${TN.pool === 'tv' ? 'on' : ''}">挑一部剧</button>
+    </div>
+    <div class="reel" id="reel"></div>
+    <h3 id="tnTitle">&nbsp;</h3>
+    <p id="tnSub">&nbsp;</p>
+    <div class="row" style="justify-content:center">
+      <button class="btn gold" id="tnSpin">🎲 抽一部</button>
+      <button class="btn ghost" id="tnOpen" disabled>查看详情</button>
+    </div></div>`);
+  $('#tnPool').onclick = e => { const b = e.target.closest('button'); if (!b) return; TN.pool = b.dataset.v; $$('#tnPool button').forEach(x => x.classList.toggle('on', x === b)); spin(); };
+  $('#tnSpin').onclick = spin;
+  $('#tnOpen').onclick = () => { if (TN.pick) { hide('#panel'); openDetail(TN.pick.id); } };
+  spin();
+}
+function spin() {
+  let pool = ITEMS.filter(x => x.chapter === TN.pool && x.poster);
+  if (TN.pool === 'watched') pool = pool.filter(x => (x.rating || 0) >= 7.8);
+  if (!pool.length) return;
+  const reel = $('#reel'); reel.classList.add('spinning');
+  $('#tnOpen').disabled = true; $('#tnSpin').disabled = true;
+  let n = 0; const total = 16;
+  const tick = () => {
+    const x = pool[Math.random() * pool.length | 0];
+    reel.innerHTML = `<img src="${esc(x.poster)}" alt="">`;
+    if (++n < total) setTimeout(tick, 40 + n * n * 1.6);
+    else {
+      reel.classList.remove('spinning'); TN.pick = x;
+      $('#tnTitle').textContent = x.title;
+      $('#tnSub').textContent = [x.en, x.year, x.rating ? '★ ' + x.rating : '', x.genres.join(' / ')].filter(Boolean).join(' · ') + (x.tagline ? `  「${x.tagline}」` : '');
+      $('#tnOpen').disabled = false; $('#tnSpin').disabled = false; $('#tnSpin').textContent = '🎲 再抽一次';
+    }
+  };
+  tick();
+}
+
+/* ---------------- 观影统计 ---------------- */
+function top(arr, n) { const c = {}; arr.forEach(k => k && (c[k] = (c[k] || 0) + 1)); return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, n); }
+function hbars(list, clickAttr) {
+  const max = Math.max(1, ...list.map(x => x[1]));
+  return list.map(([k, v]) => `<div class="hbar"><span class="n" ${clickAttr}="${esc(k)}">${esc(k)}</span><span class="t"><i style="width:${v / max * 100}%"></i></span><em>${v}</em></div>`).join('');
+}
+function openStats() {
+  const W = ITEMS.filter(x => x.chapter === 'watched'), T = ITEMS.filter(x => x.chapter === 'tv'), seen = [...W, ...T];
+  const rated = W.filter(x => x.rating);
+  const avg = rated.reduce((s, x) => s + x.rating, 0) / (rated.length || 1);
+  const ys = W.map(x => x.year);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const per = {}; W.forEach(x => per[x.year] = (per[x.year] || 0) + 1);
+  const maxPer = Math.max(...Object.values(per));
+  const peak = Object.entries(per).sort((a, b) => b[1] - a[1])[0];
+  let bars = '';
+  for (let y = minY; y <= maxY; y++) bars += `<div data-sy="${y}" data-t="${y} 年 · ${per[y] || 0} 部" style="height:${(per[y] || 0) / maxPer * 100}%"></div>`;
+  const dec = top(W.map(x => Math.floor(x.year / 10) * 10 + ' 年代'), 10).sort((a, b) => a[0].localeCompare(b[0]));
+  const best = [...rated].sort((a, b) => b.rating - a.rating).slice(0, 10);
+  const hours = Math.round(W.reduce((s, x) => s + (x.runtime || 115), 0) / 60);
+  panel(`<h2>观影统计</h2><p class="muted">数据范围：看过的电影 ${W.length} 部 + 电视剧 ${T.length} 部。点击图表可直接跳到对应影片。</p>
+    <div class="kpis">
+      <div class="kpi"><b>${seen.length}</b><span>看过的影视作品</span></div>
+      <div class="kpi"><b>${hours.toLocaleString()}</b><span>小时电影时光（约 ${Math.round(hours / 24)} 天）</span></div>
+      <div class="kpi"><b>${avg.toFixed(2)}</b><span>看过电影的平均评分 分</span></div>
+      <div class="kpi"><b>${peak[0]}</b><span>收藏最多的年份（${peak[1]} 部）</span></div>
+      <div class="kpi"><b>${new Set(W.map(x => x.director).filter(Boolean)).size}</b><span>位不同的导演</span></div>
+    </div>
+    <div class="chart-card"><h4>按上映年份 · 看过的电影</h4><div class="bars">${bars}</div><div class="bars-x"><span>${minY}</span><span>${Math.round((minY + maxY) / 2)}</span><span>${maxY}</span></div></div>
+    <div class="two">
+      <div class="chart-card"><h4>最爱的类型</h4>${hbars(top(seen.flatMap(x => x.genres), 10), 'data-sg')}</div>
+      <div class="chart-card"><h4>年代分布</h4>${hbars(dec, 'data-none')}</div>
+      <div class="chart-card"><h4>看得最多的导演</h4>${hbars(top(W.map(x => x.director), 10), 'data-sq')}</div>
+      <div class="chart-card"><h4>出镜最多的演员</h4>${hbars(top(seen.flatMap(x => x.cast), 10), 'data-sq')}</div>
+    </div>
+    <div class="chart-card"><h4>评分最高的十部</h4><div class="collage">${best.map(x => `<img src="${esc(x.poster)}" title="${esc(x.title)} ★${x.rating}" data-open="${x.id}">`).join('')}</div></div>`);
+}
+
+/* ---------------- 年度回顾 ---------------- */
+function openReview(year) {
+  const W = ITEMS.filter(x => x.chapter === 'watched' || x.chapter === 'tv');
+  const years = [...new Set(W.map(x => x.year))].sort((a, b) => b - a);
+  year = year || years.find(y => W.filter(x => x.year === y).length >= 5) || years[0];
+  const L = W.filter(x => x.year === year).sort((a, b) => (b.rating || 0) - (a.rating || 0));
+  const best = L[0];
+  const rated = L.filter(x => x.rating);
+  const g = top(L.flatMap(x => x.genres), 3);
+  const idx = years.indexOf(year);
+  panel(`<h2>年度回顾</h2><p class="muted">选一个年份，看看那一年上映的电影里，我们家都看了哪些。</p>
+    <div class="review-pick">
+      <button class="btn ghost small" data-ry2="${years[idx + 1] || ''}" ${years[idx + 1] ? '' : 'disabled'}>‹ ${years[idx + 1] || ''}</button>
+      <select class="sel" id="rvSel">${years.map(y => `<option ${y === year ? 'selected' : ''}>${y}</option>`).join('')}</select>
+      <button class="btn ghost small" data-ry2="${years[idx - 1] || ''}" ${years[idx - 1] ? '' : 'disabled'}>${years[idx - 1] || ''} ›</button>
+    </div>
+    <div class="review-card">
+      <div class="rl">FAMILY CINEMA · YEAR IN REVIEW</div>
+      <div class="ry">${year}</div>
+      <div class="review-facts">
+        <div><b>${L.length}</b><span>部影视作品</span></div>
+        <div><b>${rated.length ? (rated.reduce((s, x) => s + x.rating, 0) / rated.length).toFixed(1) : '—'}</b><span>平均评分 分</span></div>
+        <div><b>${g.map(x => x[0]).join(' · ') || '—'}</b><span>当年最常看的类型</span></div>
+      </div>
+      ${best ? `<div class="review-best"><img src="${esc(best.poster)}" data-open="${best.id}" style="cursor:pointer"><div><div class="rl">年度最高分</div><h3 style="font:600 24px var(--serif);margin:6px 0">${esc(best.title)} <span class="muted" style="font-size:14px">★ ${best.rating || '—'}</span></h3><p class="muted" style="margin:0;font-size:13px;line-height:1.8">${esc(best.synopsis || '')}</p></div></div>` : ''}
+      <div class="collage">${L.map(x => `<img src="${esc(x.poster)}" title="${esc(x.title)}" data-open="${x.id}" loading="lazy">`).join('')}</div>
+    </div>`);
+  $('#rvSel').onchange = e => openReview(+e.target.value);
+}
+
+/* ---------------- 设置 ---------------- */
+function show(sel) { $(sel).hidden = false; document.body.style.overflow = 'hidden'; }
+function hide(sel) {
+  $(sel).hidden = true;
+  if (sel === "#detail"){CUR=null;history.replaceState(null,"",location.pathname);}
+  if ($$('.overlay').every(o => o.hidden)) document.body.style.overflow = '';
+}
+function panel(html) { $('#panelBody').innerHTML = html; show('#panel'); $('#panel').scrollTop = 0; }
+let toastT;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2600); }
+function setYears(arr, on) { arr.forEach(y => on ? S.years.add(y) : S.years.delete(y)); }
+function step(dir) {
+  if (!CUR) return;
+  const i = VISIBLE.findIndex(x => x.id === CUR);
+  const n = VISIBLE[(i + dir + VISIBLE.length) % VISIBLE.length];
+  if (n) openDetail(n.id);
+}
+function filterBy(fn) { ['#detail', '#panel'].forEach(hide); fn(); render(); $('#filters').classList.add('open'); $('#btnFilter').classList.add('on'); $('#bar').scrollIntoView({behavior: 'smooth'}); }
+
+function bind() {
+  $('#main').addEventListener('click', e => { const m = e.target.closest('.m'); if (m) openDetail(m.dataset.id); });
+  $('#tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.tab = b.dataset.tab; render(); };
+  let qt; $('#q').oninput = e => { clearTimeout(qt); qt = setTimeout(() => { S.q = e.target.value.trim().toLowerCase(); render(); }, 120); };
+  $('#score').onchange=render;
+  $('#sort').onchange = e => { S.sort = e.target.value; render(); };
+  $('#btnFilter').onclick = () => { $('#filters').classList.toggle('open'); $('#btnFilter').classList.toggle('on'); };
+  $('#years').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; const y = +b.dataset.y; S.years.has(y) ? S.years.delete(y) : S.years.add(y); render(); };
+  $('#decades').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return; const d = +b.dataset.d;
+    const ys = Array.from({length: 10}, (_, i) => d + i);
+    setYears(ys, !ys.every(y => S.years.has(y) || !ITEMS.some(x => x.year === y))); render();
+  };
+  $('#genres').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; const g = b.dataset.g; S.genres.has(g) ? S.genres.delete(g) : S.genres.add(g); render(); };
+  $('#clearYears').onclick = () => { S.years.clear(); render(); };
+  $('#clearGenres').onclick = () => { S.genres.clear(); render(); };
+  $('#activeLine').onclick = e => {
+    const t = e.target;
+    if ('rscore' in t.dataset) $('#score').value='0'; else if (t.dataset.ry) S.years.delete(+t.dataset.ry);
+    else if (t.dataset.rg) S.genres.delete(t.dataset.rg);
+    else if ('rq' in t.dataset) { S.q = ''; $('#q').value = ''; }
+    else if ('rall' in t.dataset) { $('#score').value='0'; S.years.clear(); S.genres.clear(); S.q = ''; $('#q').value = ''; }
+    else return;
+    render();
+  };
+  $('#btnStats').onclick=openStats;
+  $('#btnTonight').onclick = openTonight;
+  $('#btnReview').onclick = () => openReview();
+  
+  $('#dPrev').onclick = () => step(-1);
+  $('#dNext').onclick = () => step(1);
+  // 全局委托
+  document.addEventListener('click', e => {
+    const t = e.target;
+    if (t.matches('.overlay')) return hide('#' + t.id);
+    const close = t.closest('[data-close]'); if (close) return hide('#' + close.closest('.overlay').id);
+    const st = t.closest('.still[data-full]');
+    if (st) { const lb = document.createElement('div'); lb.className = 'lightbox'; lb.innerHTML = `<img src="${esc(st.dataset.full.replace('/w780/', '/original/'))}" onerror="this.src='${esc(st.dataset.full)}'">`; lb.onclick = () => lb.remove(); document.body.append(lb); return; }
+    if (t.dataset.genre) return filterBy(() => { S.genres = new Set([t.dataset.genre]); S.years.clear(); S.tab = 'all'; });
+    if (t.dataset.sg) return filterBy(() => { S.genres = new Set([t.dataset.sg]); S.years.clear(); });
+    if (t.dataset.sy) return filterBy(() => { S.years = new Set([+t.dataset.sy]); S.genres.clear(); S.tab = 'watched'; });
+    if (t.dataset.sq) { hide('#panel'); S.q = t.dataset.sq.toLowerCase(); $('#q').value = t.dataset.sq; render(); $('#bar').scrollIntoView({behavior: 'smooth'}); return; }
+    if (t.dataset.open) { hide('#panel'); return openDetail(t.dataset.open); }
+    if (t.dataset.ry2) return openReview(+t.dataset.ry2);
+  });
+  document.addEventListener('keydown', e => {
+    if (document.querySelector('.lightbox') && e.key === 'Escape') return document.querySelector('.lightbox').remove();
+    const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    if (e.key === 'Escape') { for (const id of ['#panel', '#detail']) if (!$(id).hidden) return hide(id); }
+    if (typing) return;
+    if (e.key === '/') { e.preventDefault(); $('#q').focus(); $('#bar').scrollIntoView({behavior: 'smooth'}); }
+    if (!$('#detail').hidden && $('#panel').hidden) { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); }
+  });
+}
+
+(async function init() {
+  rebuild(); renderHero(); bind(); render();
+  function deep(){const id=location.hash.slice(1);if(byId(id))openDetail(id)}
+  deep();window.onhashchange=deep;
+  let start;
+  const d=$('#detailBody');
+  d.ontouchstart=e=>start=e.touches.length===1?e.touches[0]:null;
+  d.ontouchend=e=>{if(!start)return;const t=e.changedTouches[0],dx=t.clientX-start.clientX;if(Math.abs(dx)>65&&Math.abs(dx)>2*Math.abs(t.clientY-start.clientY))step(dx<0?1:-1);start=null};
+  d.onclick=async e=>{if(e.target.id!=='share')return;
+  try{if(navigator.share)return await navigator.share({url:location.href,title:byId(CUR).title});await navigator.clipboard.writeText(location.href);toast('已复制影片链接')}catch(err){if(err.name!=='AbortError')prompt('复制影片链接',location.href)}};
+  $('#up').onclick=()=>$('#bar').scrollIntoView();
+  window.addEventListener('scroll',()=>$('#up').hidden=scrollY<850);
+})();
+})();
