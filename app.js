@@ -56,7 +56,64 @@ function rebuild() {
       return it;
     });
 }
-const byId = id => ITEMS.find(x => x.id === id);
+const byId = id => ITEMS.find(x => x.id === id)||annualList.find(x=>x.id===id);
+let highlights=[], annualList=[], annualFilter='all', annualStamp='';
+const yearNow=()=>new Date().getFullYear();
+function sameWork(a,x){
+  if(a.type!==x.type)return false;
+  if(a.imdb && x.imdb)return a.imdb===x.imdb;
+  const key=o=>(o.path||'').match(/^\/(?:movie|tv)\/\d+/)?.[0];
+  if(key(a)&&key(x))return key(a)===key(x);
+  return +x.year===a.year && [x.en,x.title].filter(Boolean).map(fold).some(n=>n && [fold(a.title),fold(a.en)].includes(n));
+}
+function drawAnnual(){
+  const year=yearNow();
+  $('#annualYear').textContent=year;
+  const all=highlights.filter(a=>a.year===year).map(a=>{
+    const found=ITEMS.filter(x=>sameWork(a,x));
+    const seen=found.some(x=>x.chapter==='watched'||x.chapter==='tv');
+    const local=found[0];
+    return {...a,annual:true,seen,title:local?.title||a.title,poster:a.poster||local?.poster,
+      synopsis:local?.synopsis||a.synopsis,stills:a.stills?.length?a.stills:local?.stills||[],
+      genres:local?.genres||a.genres,director:local?.director||a.director,cast:local?.cast||a.cast};
+  });
+  $('#annualInfo').textContent='IMDb 7.5 分及以上 · 当年上映或首播 · 每类最多 12 部'+(annualStamp?' · 更新于 '+annualStamp:'');
+  annualList=all.filter(a=>annualFilter==='all'||!a.seen);
+  $('#annualToggle').textContent=annualFilter==='all'?'只看没看过的':'显示全部';
+  $('#annualToggle').setAttribute('aria-pressed',String(annualFilter!=='all'));
+  $('#annualRows').innerHTML=['movie','tv'].map((kind,i)=>{
+    const rows=annualList.filter(x=>x.type===kind);
+    const done=all.filter(x=>x.type===kind&&x.seen).length;
+    return '<section class="group"><div class="group-head"><h3>'+(i?'电视剧':'电影')+'</h3><span class="gn">'+rows.length+' 部</span><span class="gsub">'+(done?'已看 '+done+' 部　·　':'')+'评分从高到低</span></div>'+
+    (rows.length?gridHTML(rows):'<p class="muted">'+(done?'这一组已全部看过':'暂时没有符合门槛的作品，联网后会自动更新。')+'</p>')+'</section>';
+  }).join('');
+}
+async function getAnnual(){
+  try{
+    const r=await fetch('annual/'+yearNow()+'.json',{cache:'no-store'});
+    if(!r.ok)throw Error();
+    const data=await r.json();
+    if(data.year!==yearNow())return;
+    if(annualStamp===data.updated&&highlights.length)return;
+    highlights=data.items;annualStamp=data.updated;
+  }catch{if(highlights[0]?.year!==yearNow()){highlights=[];annualStamp=''}}
+  drawAnnual();
+  const requested=location.hash.slice(1);
+  if(!CUR&&requested.startsWith('annual-')&&byId(requested))openDetail(requested);
+}
+function setupAnnual(){
+  $('#btnAnnual').onclick=()=>{
+    $('#filters').classList.remove('open');$('#btnFilter').classList.remove('on');
+    $('#annual').style.scrollMarginTop=($('#bar .bar-row').offsetHeight+$('#activeLine').offsetHeight+20)+'px';
+    $('#annual').scrollIntoView({block:'start',behavior:'instant'});getAnnual();
+  };
+  $('#annualTop').onclick=()=>window.scrollTo({top:0,behavior:'instant'});
+  $('#annualToggle').onclick=()=>{annualFilter=annualFilter==='all'?'new':'all';drawAnnual()};
+  $('#annualRows').onclick=e=>{const m=e.target.closest('.m');if(m)openDetail(m.dataset.id)};
+  drawAnnual();getAnnual();setInterval(getAnnual,120000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)getAnnual()});
+}
+
 
 /* ---------------- 状态 ---------------- */
 const S = {tab: 'all', q: '', years: new Set(), genres: new Set(), sort: 'year-desc'};
@@ -88,13 +145,13 @@ function posterHTML(x) {
   return x.poster ? `<img src="${esc(x.poster)}" alt="${esc(x.title)}" loading="lazy" decoding="async" onerror="this.outerHTML=this.nextElementSibling.innerHTML"><template>${fb}</template>` : fb;
 }
 function cardHTML(x, i) {
-  const sub = x.chapter === 'tv' ? (x.run || x.year) : [x.year, x.genres[0]].filter(Boolean).join(' · ');
+  const sub = x.annual ? [x.date.slice(5).replace('-','月')+'日'+(x.type==='tv'?'首播':'上映'),x.genres[0]].filter(Boolean).join(' · ') : x.chapter === 'tv' ? (x.run || x.year) : [x.year, x.genres[0]].filter(Boolean).join(' · ');
   const badge = x.rating ? `<span class="badge">★ ${Number(x.rating).toFixed(1)}</span>` : '';
   const tb = x.chapter === 'tv' ? '<span class="badge tv">剧集</span>' : (x._user && Date.now() - (x.addedAt || 0) < 7 * 864e5 ? '<span class="badge new">NEW</span>' : '');
   return `<article class="m" data-id="${x.id}" style="animation-delay:${Math.min(i, 24) * 18}ms">
     <div class="pw">${badge}${tb}${posterHTML(x)}</div>
-    <div class="mt" title="${esc(x.title)}">${esc(x.title)}</div>
-    <div class="ms">${esc(S.q && x.director ? sub+" · "+x.director : sub)}</div></article>`;
+    <div class="mt" title="${esc(x.title)}">${x.annual?'<span>'+esc(x.title)+'</span>'+(x.seen?'<b class="seen">看过</b>':''):esc(x.title)}</div>
+    <div class="ms">${esc(!x.annual && S.q && x.director ? sub+" · "+x.director : sub)}</div></article>`;
 }
 function gridHTML(list, startIdx = 0) { return `<div class="grid">${list.map((x, i) => cardHTML(x, startIdx + i)).join('')}</div>`; }
 
@@ -199,7 +256,7 @@ let CUR = null;
 function openDetail(id) {
   const x = byId(id); if (!x) return;
   CUR = id;
-  const kind = x.chapter === 'tv' ? 'TV SERIES · 电视剧' : x.chapter === 'missed' ? 'MUST-WATCH · 想看电影' : 'FILM · 看过的电影';
+  const kind = x.annual?'年度影视推荐 · '+(x.type==='tv'?'电视剧':'电影')+(x.seen?' · 看过':''):x.chapter === 'tv' ? 'TV SERIES · 电视剧' : x.chapter === 'missed' ? 'MUST-WATCH · 想看电影' : 'FILM · 看过的电影';
   const meta = [
     x.rating ? `<span class="pill score">★ ${x.source==='TMDB'?'TMDB':'IMDb'} ${Number(x.rating).toFixed(1)}</span>` : '',
     x.myRating ? `<span class="pill score">我的评分 ${x.myRating}</span>` : '',
@@ -238,6 +295,7 @@ function openDetail(id) {
         <span class="sp"></span>
       </div>
     </div>`;
+  if(x.annual)$('#detailBody .d-actions a[href*="imdb"]').href='https://www.imdb.com/title/'+x.imdb+'/';
   show('#detail');
   $('#detail').scrollTop = 0;
   loadStills(x); history.replaceState(null,"","#"+id);
@@ -374,8 +432,9 @@ function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add
 function setYears(arr, on) { arr.forEach(y => on ? S.years.add(y) : S.years.delete(y)); }
 function step(dir) {
   if (!CUR) return;
-  const i = VISIBLE.findIndex(x => x.id === CUR);
-  const n = VISIBLE[(i + dir + VISIBLE.length) % VISIBLE.length];
+  const list=byId(CUR)?.annual?annualList:VISIBLE;
+  const i = list.findIndex(x => x.id === CUR);
+  const n = list[(i + dir + list.length) % list.length];
   if (n) openDetail(n.id);
 }
 function filterBy(fn) { ['#detail', '#panel'].forEach(hide); fn(); render(); $('#filters').classList.add('open'); $('#btnFilter').classList.add('on'); $('#bar').scrollIntoView({behavior: 'smooth'}); }
@@ -454,7 +513,9 @@ function bind() {
 (async function init() {
   rebuild(); renderHero(); bind(); render();
   function deep(){const id=location.hash.slice(1);if(byId(id))openDetail(id)}
-  deep();window.onhashchange=deep;
+  window.onhashchange=deep;
+  setupAnnual();
+  if(!location.hash.startsWith('#annual-'))deep();
   let start;
   const d=$('#detailBody');
   d.ontouchstart=e=>start=e.touches.length===1?e.touches[0]:null;

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#100e0b"><title>观影档案 · Family Cinema</title>
 <link rel="icon" href="assets/icon.png">
-<link rel="stylesheet" href="app.css?v=search4">
+<link rel="stylesheet" href="app.css?v=annual2">
 </head>
 <body>
 <div class="grain"></div>
@@ -22,6 +22,7 @@
       <button class="btn gold" id="btnTonight">今晚看什么</button>
       <button class="btn ghost" id="btnStats">观影统计</button>
       <button class="btn ghost" id="btnReview">年度回顾</button>
+      <button class="btn ghost" id="btnAnnual">年度影视推荐</button>
     </div>
   </div>
 </header>
@@ -67,6 +68,16 @@
 </nav>
 
 <main id="main"></main>
+<section id="annual" aria-label="年度影视推荐">
+  <div class="annual-heading">
+    <div><div class="eyebrow">ANNUAL SELECTION</div>
+    <h2><span id="annualYear"></span> 年度影视推荐</h2></div>
+    <div class="annual-controls"><button id="annualToggle" class="btn ghost small"></button><button class="btn ghost small" id="annualTop">返回顶部</button></div>
+  </div>
+  <p id="annualInfo"></p>
+  <div id="annualRows"></div>
+  <p class="muted">候选来自 Cinemeta 热门片单，评分取自其收录的 IMDb 数据。海报及影片资料来自 TMDB 等。看过标记随个人档案更新。</p>
+</section>
 <footer class="foot">观影档案 · 家庭放映室 · 原评分来自 IMDb · 新增资料及部分图片来自 TMDB，本站未经 TMDB 认证或认可</footer>
 
 <!-- 详情卡片 -->
@@ -90,6 +101,6 @@
 <div class="toast" id="toast"></div>
 
 <button hidden id="up">回到筛选</button><script src="data.js"></script>
-<script src="app.js?v=search4"></script>
+<script src="app.js?v=annual2"></script>
 </body>
 </html>

@@ -322,3 +322,20 @@ body{font-size:16px}
 #lookup{position:absolute;right:4px;top:50%;transform:translateY(-50%);height:calc(100% - 6px);border-radius:24px;color:#211907;background:var(--gold);font-size:14px;padding:0 14px}
 #main.searching{padding-top:18px}.searching .group{margin-top:0}.searching .ms{white-space:normal}
 #globalSearch{display:block;color:var(--gold2);margin:15px auto;padding:10px 16px;border:1px solid var(--gold);border-radius:24px}
+
+#btnAnnual{border-color:#a28450;color:var(--gold2)}
+#annual{max-width:1500px;padding:0 5vw 22px;margin:auto;scroll-margin-top:120px}
+.annual-heading{border-top:1px solid #927344;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-top:34px}
+.annual-heading h2{font:600 clamp(34px,4vw,52px)/1.2 var(--serif);margin:10px 0 0}
+#annualYear{color:var(--gold2);font:normal 1.1em Georgia}
+.annual-controls{display:flex;gap:10px}
+#annualToggle[aria-pressed=true]{background:var(--gold);color:#17120a}
+#annualInfo{color:#c2b7a4;margin:12px 0 28px}
+#annual h3{font:500 25px var(--serif)}
+#annual .mt{display:flex;align-items:center;gap:6px}
+#annual .mt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seen{flex:none;color:#b7e4cb;border:1px solid #47715d;background:#192f25;border-radius:5px;padding:1px 6px;font-size:12px;font-weight:500}
+#annual .muted{font-size:13px;margin-top:30px}
+#annual .group{margin-bottom:36px}
+@media(min-width:1100px){#annual .grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:650px){#annual{padding:0 14px 18px}#annual .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
