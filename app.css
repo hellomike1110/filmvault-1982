@@ -348,3 +348,29 @@ body{font-size:16px}
  .tabs button{padding-inline:4px;flex:1 0 auto;font-size:clamp(12px,3.4vw,14px)}
  .tabs button i{display:none}
 }
+
+.studioHead{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}
+.studioHead span,.studioFilms a,#studioJump b{color:var(--gold2)}
+.studioHead span,.studio p,.studioFilms a{font-size:13px}
+.studio p{color:#b4ada2;margin:0 0 12px}
+.studioRows:not(.expanded) .studioGroup:nth-child(n+11){display:none}
+.studioGroup{border-top:1px solid var(--line)}
+.studioGroup summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:14px minmax(160px,30%) 1fr 58px 54px;align-items:center;gap:10px;font-size:14px;padding:9px 0}
+.studioGroup summary::-webkit-details-marker{display:none}
+.studioGroup summary:before{content:'+';color:var(--gold)}
+.studioGroup[open] summary:before{content:'−'}
+.studioGroup summary:hover,.studioGroup[open] summary,.studioFilms button:hover{color:var(--gold2)}
+.studioLabel{overflow-wrap:anywhere}
+.studioLabel small,.studioFilms small,.studioPct{color:#b4ada2;font-size:12px}
+.studioLabel small{display:block}
+.studioTrack{height:9px;border-radius:10px;background:#ffffff0c}
+.studioTrack i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#916d3c,var(--gold2))}
+.studioGroup b,.studioPct{text-align:right;font-variant-numeric:tabular-nums}
+.studioFilms{display:grid;gap:4px 18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));margin:0 0 14px 16px}
+.studioFilms>div{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#ffffff06;padding:7px 10px;border-radius:6px}
+.studioFilms button{text-align:left;padding:0;font-size:14px}
+.studioFilms a{white-space:nowrap}
+#moreStudios{display:flex;margin:14px auto 0;color:var(--gold2)}
+#studioJump{cursor:pointer;font-family:inherit;color:inherit}
+#studioJump:hover{border-color:var(--gold)}
+@media(max-width:640px){.studioGroup summary{grid-template-columns:10px minmax(0,1.7fr) 1fr 42px;gap:6px}.studioPct{display:none}.studio.chart-card{padding:14px 12px}.studioGroup summary{font-size:13px}.studio p{margin-top:6px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}

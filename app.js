@@ -281,6 +281,7 @@ function openDetail(id) {
     ...x.genres.map(g => `<span class="pill g" data-genre="${g}">${g}</span>`)
   ].join('');
   const people = [
+    x.type==='movie'&&studioKey(x)?`<div><span>出品</span>${esc(studioTitle(studioKey(x)))}</div>`:'',
     x.director ? `<div><span>${x.chapter === 'tv' ? '主创' : '导演'}</span>${esc(x.director)}</div>` : '',
     x.cast.length ? `<div><span>主演</span>${x.cast.map(esc).join(' / ')}</div>` : ''
   ].join('');
@@ -372,8 +373,44 @@ function hbars(list, clickAttr) {
   const max = Math.max(1, ...list.map(x => x[1]));
   return list.map(([k, v]) => `<div class="hbar"><span class="n" ${clickAttr}="${esc(k)}">${esc(k)}</span><span class="t"><i style="width:${v / max * 100}%"></i></span><em>${v}</em></div>`).join('');
 }
+const studioData=window.filmStudios;
+function studioKey(x){
+ const raw=(x.studio||studioData.credits[x.id]?.[0]||'').trim();
+ const key=Object.keys(studioData.labels).find(k=>[k,studioData.labels[k]].some(n=>n.toLowerCase()===raw.toLowerCase()));
+ return key||raw;
+}
+function studioTitle(k){return Object.hasOwn(studioData.labels,k)?studioData.labels[k]:k}
+function studioSource(x){
+ const entry=studioData.credits[x.id];
+ return entry && entry[0]===studioKey(x)?entry[1]:'';
+}
+function studioGroups(films){
+ const groups=new Map();
+ for(const x of films){
+   const name=studioKey(x);
+   if(!groups.has(name))groups.set(name,[]);
+   groups.get(name).push(x);
+ }
+ return [...groups].sort(([a,x],[b,y])=>!a?1:!b?-1:y.length-x.length||studioTitle(a).localeCompare(studioTitle(b),'zh-CN'));
+}
+function studioChart(groups,total){
+ const max=Math.max(1,...groups.map(g=>g[1].length));
+ const count=groups.filter(g=>g[0]).length;
+ const pending=groups.find(g=>!g[0])?.[1].length||0;
+ return `<section class="chart-card studio" id="studioChart">
+ <div class="studioHead"><h4>电影公司 · 已看电影</h4><span>${count} 家　·　${total} 部${pending?'　·　'+pending+' 部待核实':''}</span></div>
+ <p>每部电影只计一家主要出品公司，保留上映时的厂牌。联合出品主次不明时按资料列名顺序取首家。点公司名查看片单。</p>
+ <div class="studioRows">${groups.map(([k,films])=>{
+ const label=studioTitle(k)||'待核实';
+ return `<details class="studioGroup"><summary><span class="studioLabel">${esc(label)}${k&&k!==label?'<small>'+esc(k)+'</small>':''}</span><span class="studioTrack"><i style="width:${films.length/max*100}%"></i></span><b>${films.length} 部</b><span class="studioPct">${(100*films.length/total).toFixed(1)}%</span></summary>
+ <div class="studioFilms">${films.slice().sort((a,b)=>b.year-a.year).map(x=>`<div><button data-open="${esc(x.id)}">${esc(x.title)} <small>${x.year}</small></button>${studioSource(x)?'<a target="_blank" rel="noopener noreferrer" href="'+esc(studioSource(x))+'">资料</a>':''}</div>`).join('')}</div></details>`;
+ }).join('')}</div>
+ ${groups.length>10?`<button class="btn ghost small" id="moreStudios" aria-expanded="false">展开其余 ${groups.length-10} 项</button>`:''}</section>`;
+}
+
 function openStats() {
   const W = ITEMS.filter(x => x.chapter === 'watched'), T = ITEMS.filter(x => x.chapter === 'tv'), seen = [...W, ...T];
+  const groups=studioGroups(W);
   const rated = W.filter(x => x.rating);
   const avg = rated.reduce((s, x) => s + x.rating, 0) / (rated.length || 1);
   const ys = W.map(x => x.year);
@@ -393,6 +430,7 @@ function openStats() {
       <div class="kpi"><b>${avg.toFixed(2)}</b><span>看过电影的平均评分 分</span></div>
       <div class="kpi"><b>${peak[0]}</b><span>收藏最多的年份（${peak[1]} 部）</span></div>
       <div class="kpi"><b>${new Set(W.map(x => x.director).filter(Boolean)).size}</b><span>位不同的导演</span></div>
+      <button class="kpi" id="studioJump"><b>${groups.filter(g=>g[0]).length}</b><span>家电影出品公司</span></button>
     </div>
     <div class="chart-card"><h4>按上映年份 · 已看电影</h4><div class="bars">${bars}</div><div class="bars-x"><span>${minY}</span><span>${Math.round((minY + maxY) / 2)}</span><span>${maxY}</span></div></div>
     <div class="two">
@@ -401,7 +439,16 @@ function openStats() {
       <div class="chart-card"><h4>看得最多的导演</h4>${hbars(top(W.map(x => x.director), 10), 'data-sq')}</div>
       <div class="chart-card"><h4>出镜最多的演员</h4>${hbars(top(seen.flatMap(x => x.cast), 10), 'data-sq')}</div>
     </div>
+    ${studioChart(groups,W.length)}
     <div class="chart-card"><h4>评分最高的十部</h4><div class="collage">${best.map(x => `<img src="${esc(x.poster)}" title="${esc(x.title)} ★${x.rating}" data-open="${x.id}">`).join('')}</div></div>`);
+  $('#studioJump').onclick=()=>$('#studioChart').scrollIntoView({block:'start'});
+  const more=$('#moreStudios');
+  if(more)more.onclick=()=>{
+    const on=$('.studioRows').classList.toggle('expanded');
+    more.textContent=on?'收起公司列表':'展开其余 '+(groups.length-10)+' 项';
+    more.setAttribute('aria-expanded',String(on));
+    if(!on)$('#studioChart').scrollIntoView({block:'start'});
+  };
 }
 
 /* ---------------- 年度回顾 ---------------- */
