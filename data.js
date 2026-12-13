@@ -12182,5 +12182,35 @@ window.ARCHIVE = [
    "user_media/ba8b6cc7d4eea006.jpg",
    "user_media/e0e093bbbc58c4ad.jpg"
   ]
+ },
+ {
+  "id": "umxloswko",
+  "chapter": "tv",
+  "title": "历劫惊途",
+  "en": "Hijack",
+  "year": 2023,
+  "rating": 7.5,
+  "genres": [
+   "剧情"
+  ],
+  "director": "George Kay",
+  "cast": [
+   "伊德瑞斯·艾尔巴 as Sam Nelson",
+   "马克思·比斯雷 as Daniel O&#39;Farrell",
+   "克里斯汀·亚当斯 as Marsha Smith-Nelson",
+   "尼尔·马斯克尔 as Stuart Atterton",
+   "雅奇·潘嘉比 as Zahra Gahfoor"
+  ],
+  "runtime": null,
+  "synopsis": "在挟持者夺取控制权后，谈判专家山姆·尼尔森面临人生中最惊险的挑战，所有乘客亦深陷其中。为了扭转局势，他将施展所有谈判手段，而情况亦越来越严峻。",
+  "run": "2023",
+  "source": "TMDB",
+  "type": "tv",
+  "poster": "user_media/b33caf7987a55b37.jpg",
+  "stills": [
+   "user_media/9b7c625f18cbf6a5.jpg",
+   "user_media/9960d6f1319ad78c.jpg",
+   "user_media/cabc6c824cebd130.jpg"
+  ]
  }
 ];
