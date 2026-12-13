@@ -339,3 +339,12 @@ body{font-size:16px}
 #annual .group{margin-bottom:36px}
 @media(min-width:1100px){#annual .grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:650px){#annual{padding:0 14px 18px}#annual .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.bar-row .search{flex:0 0 auto;width:calc(10em + 116px);min-width:0;max-width:100%;font-size:14px}
+.search input{font-size:inherit}
+.field textarea{color:#e2dccf;-webkit-text-fill-color:#e2dccf;caret-color:#e2dccf;font:inherit;line-height:1.7}
+@media(max-width:760px){
+ .bar-row .search{font-size:16px;justify-self:center;margin-inline:auto}
+ .tabs button{padding-inline:4px;flex:1 0 auto;font-size:clamp(12px,3.4vw,14px)}
+ .tabs button i{display:none}
+}

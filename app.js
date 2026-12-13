@@ -5,11 +5,11 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const GENRES = ['动作','冒险','科幻','奇幻','剧情','喜剧','爱情','悬疑','惊悚','犯罪','战争','历史','传记','动画','家庭','恐怖','灾难','音乐','西部','运动','纪录'];
-const CH = {movie:'电影',watched:'已看电影', missed:'想看电影', tv:'电视剧'};
-const CH_EN = {watched:'CHAPTER 1 · WATCHED FILMS', missed:'CHAPTER 2 · MUST-WATCH FILMS', tv:'CHAPTER 3 · TV SERIES'};
+const CH = {movie:'电影',watched:'已看电影', missed:'待解锁电影', tv:'电视剧'};
+const CH_EN = {watched:'CHAPTER 1 · WATCHED FILMS', missed:'CHAPTER 3 · WATCHLIST', tv:'CHAPTER 2 · TV SERIES'};
 const CH_DESC = {
   watched:'本人与父亲的电影记录合并去重，按上映年份归档。',
-  missed:'档案里还没出现过的高分佳作——随时可以“抽一部”今晚就看。',
+  missed:'原有片单和年度影视推荐中还没看过的电影。',
   tv:'已收藏的电视剧，首播年份与播出跨度一并记录。'
 };
 const NOW_YEAR = new Date().getFullYear();
@@ -39,9 +39,23 @@ function indexTitle(it){
  return [it.title,it.en,it.year,it.director,...it.cast,...it.genres,...other].map(fold);
 }
 function matches(x){return S.q.split(/\s+/).map(fold).every(t=>x._search.some(v=>v.includes(t)))}
+function distinctFrames(x){
+  const list=[...new Set(x.stills||[])];
+  const patch=window.frameUpdates[x.id]||window.frameUpdates['annual-'+x.imdb];
+  if(patch)for(const [i,url] of Object.entries(patch))list[+i]=url;
+  return [...new Set(list.filter(Boolean))].slice(0,3)
+}
 function rebuild() {
   const del = new Set(USER.deleted);
-  ITEMS = [...BASE, ...USER.added.map((x, i) => ({...x, _order: 10000 + i, _user: true}))]
+  const extras=[];
+  const saved=[...BASE,...USER.added];
+  for(const a of highlights){
+    if(a.type!=='movie'||a.year!==yearNow())continue;
+    const id='pick-'+a.imdb;
+    if(del.has(id)||saved.some(x=>sameWork(a,{...x,...USER.edits[x.id]}))||extras.some(x=>sameWork(a,x)))continue;
+    extras.push({...a,id,chapter:'missed',_pick:true});
+  }
+  ITEMS = [...BASE,...extras, ...USER.added.map((x, i) => ({...x, _order: 10000 + i, _user: true}))]
     .filter(x => !del.has(x.id))
     .map(x => {
       const e = USER.edits[x.id] || {};
@@ -52,6 +66,7 @@ function rebuild() {
       it.type = it.chapter === 'tv' ? 'tv' : (it.type || 'movie');
       it.genres = it.genres || [];
       it.cast = it.cast || [];
+      it.stills=distinctFrames(it);
       it._search = indexTitle(it);
       return it;
     });
@@ -95,11 +110,11 @@ async function getAnnual(){
     const data=await r.json();
     if(data.year!==yearNow())return;
     if(annualStamp===data.updated&&highlights.length)return;
-    highlights=data.items;annualStamp=data.updated;
-  }catch{if(highlights[0]?.year!==yearNow()){highlights=[];annualStamp=''}}
-  drawAnnual();
+    highlights=data.items.map(x=>({...x,stills:distinctFrames(x)}));annualStamp=data.updated;
+  }catch{if(highlights[0]?.year!==yearNow()){highlights=[];annualStamp=''}else return}
+  rebuild();renderHero();render();drawAnnual();
   const requested=location.hash.slice(1);
-  if(!CUR&&requested.startsWith('annual-')&&byId(requested))openDetail(requested);
+  if(!CUR&&(requested.startsWith('annual-')||requested.startsWith('pick-'))&&byId(requested))openDetail(requested);
 }
 function setupAnnual(){
   $('#btnAnnual').onclick=()=>{
@@ -173,7 +188,7 @@ function render() {
     renderChrome(); return;
   }
   const byYear = S.sort === 'year-desc' || S.sort === 'year-asc';
-  const chapters = S.tab === 'all' ? ['watched', 'missed', 'tv'] : S.tab==='movie'?['watched','missed']:[S.tab];
+  const chapters = S.tab === 'all' ? ['watched', 'tv', 'missed'] : S.tab==='movie'?['watched','missed']:[S.tab];
   let html = '', idx = 0;
   for (const ch of chapters) {
     const part = list.filter(x => x.chapter === ch);
@@ -243,7 +258,7 @@ function renderHero() {
   const hours = Math.round([...watched].reduce((s, x) => s + (x.runtime || 115), 0) / 60);
   $('#yearSpan').textContent = `${Math.min(...years)}—${Math.max(NOW_YEAR, ...years)}`;
   $('#stats').innerHTML = [
-    [watched.length, '看过的电影'], [tv.length, '看过的电视剧'], [missed.length, '想看电影'], [hours.toLocaleString(), '小时银幕时光']
+    [watched.length, '已看电影'], [tv.length, '看过的电视剧'], [missed.length, '待解锁电影'], [hours.toLocaleString(), '小时银幕时光']
   ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
   const withP = ITEMS.filter(x => x.poster);
   const pick = shuffle([...withP]).slice(0, 32);
@@ -256,7 +271,7 @@ let CUR = null;
 function openDetail(id) {
   const x = byId(id); if (!x) return;
   CUR = id;
-  const kind = x.annual?'年度影视推荐 · '+(x.type==='tv'?'电视剧':'电影')+(x.seen?' · 看过':''):x.chapter === 'tv' ? 'TV SERIES · 电视剧' : x.chapter === 'missed' ? 'MUST-WATCH · 想看电影' : 'FILM · 看过的电影';
+  const kind = x.annual?'年度影视推荐 · '+(x.type==='tv'?'电视剧':'电影')+(x.seen?' · 看过':''):x.chapter === 'tv' ? 'TV SERIES · 电视剧' : x.chapter === 'missed' ? 'MUST-WATCH · 待解锁电影' : 'FILM · 已看电影';
   const meta = [
     x.rating ? `<span class="pill score">★ ${x.source==='TMDB'?'TMDB':'IMDb'} ${Number(x.rating).toFixed(1)}</span>` : '',
     x.myRating ? `<span class="pill score">我的评分 ${x.myRating}</span>` : '',
@@ -371,7 +386,7 @@ function openStats() {
   const dec = top(W.map(x => Math.floor(x.year / 10) * 10 + ' 年代'), 10).sort((a, b) => a[0].localeCompare(b[0]));
   const best = [...rated].sort((a, b) => b.rating - a.rating).slice(0, 10);
   const hours = Math.round(W.reduce((s, x) => s + (x.runtime || 115), 0) / 60);
-  panel(`<h2>观影统计</h2><p class="muted">数据范围：看过的电影 ${W.length} 部 + 电视剧 ${T.length} 部。点击图表可直接跳到对应影片。</p>
+  panel(`<h2>观影统计</h2><p class="muted">数据范围：已看电影 ${W.length} 部 + 电视剧 ${T.length} 部。点击图表可直接跳到对应影片。</p>
     <div class="kpis">
       <div class="kpi"><b>${seen.length}</b><span>看过的影视作品</span></div>
       <div class="kpi"><b>${hours.toLocaleString()}</b><span>小时电影时光（约 ${Math.round(hours / 24)} 天）</span></div>
@@ -379,7 +394,7 @@ function openStats() {
       <div class="kpi"><b>${peak[0]}</b><span>收藏最多的年份（${peak[1]} 部）</span></div>
       <div class="kpi"><b>${new Set(W.map(x => x.director).filter(Boolean)).size}</b><span>位不同的导演</span></div>
     </div>
-    <div class="chart-card"><h4>按上映年份 · 看过的电影</h4><div class="bars">${bars}</div><div class="bars-x"><span>${minY}</span><span>${Math.round((minY + maxY) / 2)}</span><span>${maxY}</span></div></div>
+    <div class="chart-card"><h4>按上映年份 · 已看电影</h4><div class="bars">${bars}</div><div class="bars-x"><span>${minY}</span><span>${Math.round((minY + maxY) / 2)}</span><span>${maxY}</span></div></div>
     <div class="two">
       <div class="chart-card"><h4>最爱的类型</h4>${hbars(top(seen.flatMap(x => x.genres), 10), 'data-sg')}</div>
       <div class="chart-card"><h4>年代分布</h4>${hbars(dec, 'data-none')}</div>
