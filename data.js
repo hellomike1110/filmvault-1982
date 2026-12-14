@@ -12187,7 +12187,7 @@ window.ARCHIVE = [
  {
   "id": "umxloswko",
   "chapter": "tv",
-  "title": "历劫惊途",
+  "title": "劫机7小时",
   "en": "Hijack",
   "year": 2023,
   "rating": 7.5,
@@ -12202,10 +12202,13 @@ window.ARCHIVE = [
    "尼尔·马斯克尔 as Stuart Atterton",
    "雅奇·潘嘉比 as Zahra Gahfoor"
   ],
+  "country": "",
   "runtime": null,
+  "tagline": "",
   "synopsis": "在挟持者夺取控制权后，谈判专家山姆·尼尔森面临人生中最惊险的挑战，所有乘客亦深陷其中。为了扭转局势，他将施展所有谈判手段，而情况亦越来越严峻。",
   "run": "2023",
   "source": "TMDB",
+  "studio": "",
   "type": "tv",
   "poster": "user_media/b33caf7987a55b37.jpg",
   "stills": [
