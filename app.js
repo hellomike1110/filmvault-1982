@@ -52,7 +52,7 @@ function rebuild() {
   for(const a of highlights){
     if(a.type!=='movie'||a.year!==yearNow())continue;
     const id='pick-'+a.imdb;
-    if(del.has(id)||saved.some(x=>sameWork(a,{...x,...USER.edits[x.id]}))||extras.some(x=>sameWork(a,x)))continue;
+    if(a.offList||del.has(id)||saved.some(x=>sameWork(a,{...x,...USER.edits[x.id]}))||extras.some(x=>sameWork(a,x)))continue;
     extras.push({...a,id,chapter:'missed',_pick:true});
   }
   ITEMS = [...BASE,...extras, ...USER.added.map((x, i) => ({...x, _order: 10000 + i, _user: true}))]
