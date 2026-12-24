@@ -9111,36 +9111,6 @@ window.ARCHIVE = [
   ]
  },
  {
-  "id": "m306",
-  "chapter": "missed",
-  "title": "卧虎藏龙",
-  "en": "Crouching Tiger, Hidden Dragon",
-  "year": 2000,
-  "rating": 7.9,
-  "genres": [
-   "动作",
-   "剧情",
-   "爱情"
-  ],
-  "director": "李安",
-  "cast": [
-   "周润发",
-   "杨紫琼",
-   "章子怡"
-  ],
-  "country": "中国台湾 / 中国香港 / 美国 / 中国大陆",
-  "runtime": 120,
-  "tagline": "竹海剑影摇曳，江湖儿女情深难言",
-  "synopsis": "一代武林大侠李慕白决意退隐江湖，托付红颜知己俞秀莲将随身宝剑“青冥剑”转赠贝勒爷收藏。不料宝剑当夜遭蒙面高手盗走，引出潜藏多年的宿敌碧眼狐狸与出身官宦却向往自由江湖的叛逆千金玉娇龙。在礼教束缚与快意恩仇的交错间，两代江湖儿女展开了一场诗意而凄美的爱恨纠葛。",
-  "type": "movie",
-  "poster": "posters/m306.jpg",
-  "stills": [
-   "stills/m306_1.webp",
-   "stills/m306_2.webp",
-   "stills/m306_3.webp"
-  ]
- },
- {
   "id": "m307",
   "chapter": "missed",
   "title": "美丽心灵",
