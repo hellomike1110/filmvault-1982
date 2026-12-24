@@ -12340,5 +12340,36 @@ window.ARCHIVE = [
    "user_media/4e42e83a9b1e33f2.jpg",
    "user_media/96857d850ce9b477.jpg"
   ]
+ },
+ {
+  "id": "umy13u2jp",
+  "chapter": "later",
+  "title": "兄弟连",
+  "en": "Band of Brothers",
+  "year": 2001,
+  "rating": 8.6,
+  "genres": [
+   "剧情",
+   "War & Politics"
+  ],
+  "director": "",
+  "cast": [
+   "迈克尔·库立兹 as Denver (Bull) Randleman",
+   "里克·戈麦斯 as George Luz",
+   "斯科特·格瑞恩斯 as Donald G. Malarkey",
+   "戴米恩·路易斯 as Richard D. Winters",
+   "朗·里维斯顿 as Lewis Nixon"
+  ],
+  "runtime": null,
+  "synopsis": "根据斯蒂芬·安布罗斯同名非虚构著作改编。讲述美国陆军第101空降师第506团E连士兵从二战训练、诺曼底登陆到欧洲战场终结的经历。",
+  "run": "2001",
+  "source": "TMDB",
+  "type": "tv",
+  "poster": "user_media/8e3b1cb691bc9eb6.jpg",
+  "stills": [
+   "user_media/103a4cf069e7b47c.jpg",
+   "user_media/975474e3a1f5c129.jpg",
+   "user_media/465ab5e4e93b6014.jpg"
+  ]
  }
 ];
