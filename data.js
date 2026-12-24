@@ -12371,5 +12371,37 @@ window.ARCHIVE = [
    "user_media/975474e3a1f5c129.jpg",
    "user_media/465ab5e4e93b6014.jpg"
   ]
+ },
+ {
+  "id": "umy13vj9d",
+  "chapter": "later",
+  "title": "杀戮一代",
+  "en": "Generation Kill",
+  "year": 2008,
+  "rating": 7.9,
+  "genres": [
+   "War & Politics",
+   "剧情",
+   "动作冒险"
+  ],
+  "director": "David Simon",
+  "cast": [
+   "亚历山大·斯卡斯加德 as Brad Colbert",
+   "詹姆斯·兰索恩 as Josh Ray Person",
+   "李·特格森 as Evan Wright",
+   "乔·维尔塔 as Antonio Espera",
+   "斯塔克·桑兹 as Nathaniel Fick"
+  ],
+  "runtime": null,
+  "synopsis": "《杀戮一代》是以2003年伊拉克战争为题材电视连续短剧，改编自Evan Wright的同名原著。这部系列剧将于2008年7月在HBO频道播出，片长七小时，制作团队是David Simon, Ed Burns, Nina K. Noble, Andrea Calderwood, George Faber和Charles Pattinson。 　　同名小说《杀戮一代》（2004）是一本由滚石杂志的记者Evan Wright根据亲身经历编写的自传，讲述了他身为深入战区的记者，跟随美国海军陆战队第一远征军参与了2003年伊拉克战争的经历。他对海军陆战队生活的阐述最早是在2003年秋天，由滚石杂志分三期连载出版。系列的开篇《杀手精英》，在2004年荣获全国杂志奖的最佳报道奖",
+  "run": "2008",
+  "source": "TMDB",
+  "type": "tv",
+  "poster": "user_media/d6a2c9db15846dac.jpg",
+  "stills": [
+   "user_media/8451bfab9ed9ec75.jpg",
+   "user_media/dfa9439b15c0c954.jpg",
+   "user_media/acf1088a1145e4c3.jpg"
+  ]
  }
 ];
