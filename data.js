@@ -12248,5 +12248,35 @@ window.ARCHIVE = [
    "user_media/4879e027f4923d24.jpg",
    "https://media.themoviedb.org/t/p/w500_and_h282_face/6PyppCb7CoShE3WsZKy1xzahG0F.jpg"
   ]
+ },
+ {
+  "id": "umy1337sr",
+  "chapter": "watched",
+  "title": "绝境盟约",
+  "en": "La sociedad de la nieve",
+  "year": 2023,
+  "rating": 8,
+  "genres": [
+   "剧情",
+   "历史"
+  ],
+  "director": "J·A·巴亚纳",
+  "cast": [
+   "恩佐·沃格林西奇",
+   "奥古斯丁·帕尔德拉",
+   "马蒂亚斯·雷卡尔特",
+   "埃斯特万·比格利亚尔迪",
+   "迭戈·维格齐"
+  ],
+  "runtime": 144,
+  "synopsis": "改编自帕布罗·维尔西（Pablo Vierci）依真实事件撰写而成的小说，背景设定在1972 年，讲述了乌拉圭空军 571 班机将一支橄榄球队送往智利途中，在安第斯山脉的冰川上坠机。45 名乘客中只有 29 人在事故中幸存下来，在身处世界上最恶劣的环境之一，他们被迫采取极端方式求生。",
+  "source": "TMDB",
+  "type": "movie",
+  "poster": "user_media/bc06b3cd14f519d8.jpg",
+  "stills": [
+   "user_media/3884c8af14fdcd88.jpg",
+   "user_media/e74b73417b459f31.jpg",
+   "user_media/e1a6e3f3e0d6e365.jpg"
+  ]
  }
 ];
