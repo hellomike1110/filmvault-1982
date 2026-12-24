@@ -12373,5 +12373,35 @@ window.ARCHIVE = [
    "user_media/dfa9439b15c0c954.jpg",
    "user_media/acf1088a1145e4c3.jpg"
   ]
+ },
+ {
+  "id": "umy14xjza",
+  "chapter": "later",
+  "title": "后翼弃兵",
+  "en": "The Queen's Gambit",
+  "year": 2020,
+  "rating": 8.4,
+  "genres": [
+   "剧情"
+  ],
+  "director": "斯科特·弗兰克",
+  "cast": [
+   "安雅·泰勒-乔伊 as Beth Harmon",
+   "克洛伊·皮里 as Alice Harmon",
+   "马辛·多洛辛斯基 as Vasily Borgov",
+   "马修·丹尼斯·刘易斯 as Matt",
+   "罗素·丹尼斯·刘易斯 as Mike"
+  ],
+  "runtime": null,
+  "synopsis": "改编自沃尔特·特维斯的同名小说。20世纪50年代，一名孤儿院女孩展现出惊人的国际象棋天赋，踏上意外成名之路，同时努力与成瘾问题抗争。",
+  "run": "2020",
+  "source": "TMDB",
+  "type": "tv",
+  "poster": "user_media/c7ece298575a61aa.jpg",
+  "stills": [
+   "user_media/4c85aca021902888.jpg",
+   "user_media/1262e7a989102aaa.jpg",
+   "user_media/0cf99af021a5dfde.jpg"
+  ]
  }
 ];
