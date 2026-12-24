@@ -9230,7 +9230,7 @@ window.ARCHIVE = [
  },
  {
   "id": "m311",
-  "chapter": "missed",
+  "chapter": "watched",
   "title": "钢琴家",
   "en": "The Pianist",
   "year": 2002,
