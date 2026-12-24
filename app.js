@@ -5,9 +5,9 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const GENRES = ['动作','冒险','科幻','奇幻','剧情','喜剧','爱情','悬疑','惊悚','犯罪','战争','历史','传记','动画','家庭','恐怖','灾难','音乐','西部','运动','纪录'];
-const CH = {movie:'电影',watched:'已看电影', missed:'待解锁电影', tv:'电视剧'};
-const CH_EN = {watched:'CHAPTER 1 · WATCHED FILMS', missed:'CHAPTER 3 · WATCHLIST', tv:'CHAPTER 2 · TV SERIES'};
-const CH_DESC = {
+const CH = {later:'待观看电视剧',movie:'电影',watched:'已看电影', missed:'待解锁电影', tv:'电视剧'};
+const CH_EN = {later:'TV WATCHLIST',watched:'CHAPTER 1 · WATCHED FILMS', missed:'CHAPTER 3 · WATCHLIST', tv:'CHAPTER 2 · TV SERIES'};
+const CH_DESC = {later:'留到以后看的剧集。',
   watched:'本人与父亲的电影记录合并去重，按上映年份归档。',
   missed:'原有片单和年度影视推荐中还没看过的电影。',
   tv:'已收藏的电视剧，首播年份与播出跨度一并记录。'
@@ -63,7 +63,7 @@ function rebuild() {
       const it = {...x, ...e};
       if ((!it.stills || !it.stills.length) && c.stills && c.stills.length) it.stills = c.stills;
       if (!it.synopsis && c.synopsis) it.synopsis = c.synopsis;
-      it.type = it.chapter === 'tv' ? 'tv' : (it.type || 'movie');
+      it.type = ['tv','later'].includes(it.chapter) ? 'tv' : (it.type || 'movie');
       it.genres = it.genres || [];
       it.cast = it.cast || [];
       it.stills=distinctFrames(it);
@@ -160,9 +160,9 @@ function posterHTML(x) {
   return x.poster ? `<img src="${esc(x.poster)}" alt="${esc(x.title)}" loading="lazy" decoding="async" onerror="this.outerHTML=this.nextElementSibling.innerHTML"><template>${fb}</template>` : fb;
 }
 function cardHTML(x, i) {
-  const sub = x.annual ? [x.date.slice(5).replace('-','月')+'日'+(x.type==='tv'?'首播':'上映'),x.genres[0]].filter(Boolean).join(' · ') : x.chapter === 'tv' ? (x.run || x.year) : [x.year, x.genres[0]].filter(Boolean).join(' · ');
+  const sub = x.annual ? [x.date.slice(5).replace('-','月')+'日'+(x.type==='tv'?'首播':'上映'),x.genres[0]].filter(Boolean).join(' · ') : x.type === 'tv' ? (x.run || x.year) : [x.year, x.genres[0]].filter(Boolean).join(' · ');
   const badge = x.rating ? `<span class="badge">★ ${Number(x.rating).toFixed(1)}</span>` : '';
-  const tb = x.chapter === 'tv' ? '<span class="badge tv">剧集</span>' : (x._user && Date.now() - (x.addedAt || 0) < 7 * 864e5 ? '<span class="badge new">NEW</span>' : '');
+  const tb = x.chapter==='later'?'<span class="badge tv">待观看</span>':x.chapter === 'tv' ? '<span class="badge tv">剧集</span>' : (x._user && Date.now() - (x.addedAt || 0) < 7 * 864e5 ? '<span class="badge new">NEW</span>' : '');
   return `<article class="m" data-id="${x.id}" style="animation-delay:${Math.min(i, 24) * 18}ms">
     <div class="pw">${badge}${tb}${posterHTML(x)}</div>
     <div class="mt" title="${esc(x.title)}">${x.annual?'<span>'+esc(x.title)+'</span>'+(x.seen?'<b class="seen">看过</b>':''):esc(x.title)}</div>
@@ -188,7 +188,7 @@ function render() {
     renderChrome(); return;
   }
   const byYear = S.sort === 'year-desc' || S.sort === 'year-asc';
-  const chapters = S.tab === 'all' ? ['watched', 'tv', 'missed'] : S.tab==='movie'?['watched','missed']:[S.tab];
+  const chapters = S.tab === 'all' ? ['watched', 'tv', 'later', 'missed'] : S.tab==='movie'?['watched','missed']:S.tab==='tv'?['tv','later']:[S.tab];
   let html = '', idx = 0;
   for (const ch of chapters) {
     const part = list.filter(x => x.chapter === ch);
@@ -271,18 +271,18 @@ let CUR = null;
 function openDetail(id) {
   const x = byId(id); if (!x) return;
   CUR = id;
-  const kind = x.annual?'年度影视推荐 · '+(x.type==='tv'?'电视剧':'电影')+(x.seen?' · 看过':''):x.chapter === 'tv' ? 'TV SERIES · 电视剧' : x.chapter === 'missed' ? 'MUST-WATCH · 待解锁电影' : 'FILM · 已看电影';
+  const kind = x.annual?'年度影视推荐 · '+(x.type==='tv'?'电视剧':'电影')+(x.seen?' · 看过':''):x.chapter==='later'?'TV SERIES · 待观看':x.chapter === 'tv' ? 'TV SERIES · 电视剧' : x.chapter === 'missed' ? 'MUST-WATCH · 待解锁电影' : 'FILM · 已看电影';
   const meta = [
     x.rating ? `<span class="pill score">★ ${x.source==='TMDB'?'TMDB':'IMDb'} ${Number(x.rating).toFixed(1)}</span>` : '',
     x.myRating ? `<span class="pill score">我的评分 ${x.myRating}</span>` : '',
-    `<span class="pill">${x.chapter === 'tv' ? esc(x.run || x.year) : x.year}</span>`,
+    `<span class="pill">${x.type === 'tv' ? esc(x.run || x.year) : x.year}</span>`,
     x.country ? `<span class="pill">${esc(x.country)}</span>` : '',
-    x.runtime ? `<span class="pill">${x.runtime} 分钟${x.chapter === 'tv' ? ' / 集' : ''}</span>` : '',
+    x.runtime ? `<span class="pill">${x.runtime} 分钟${x.type === 'tv' ? ' / 集' : ''}</span>` : '',
     ...x.genres.map(g => `<span class="pill g" data-genre="${g}">${g}</span>`)
   ].join('');
   const people = [
     x.type==='movie'&&studioKey(x)?`<div><span>出品</span>${esc(studioTitle(studioKey(x)))}</div>`:'',
-    x.director ? `<div><span>${x.chapter === 'tv' ? '主创' : '导演'}</span>${esc(x.director)}</div>` : '',
+    x.director ? `<div><span>${x.type === 'tv' ? '主创' : '导演'}</span>${esc(x.director)}</div>` : '',
     x.cast.length ? `<div><span>主演</span>${x.cast.map(esc).join(' / ')}</div>` : ''
   ].join('');
   $('#detailBody').innerHTML = `
