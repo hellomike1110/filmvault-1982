@@ -12310,5 +12310,35 @@ window.ARCHIVE = [
    "user_media/ca23dac36544279a.jpg",
    "user_media/ba6102ace520e93d.jpg"
   ]
+ },
+ {
+  "id": "umy13ppi5",
+  "chapter": "watched",
+  "title": "浴血黑帮：不朽传奇",
+  "en": "Peaky Blinders: The Immortal Man",
+  "year": 2026,
+  "rating": 7.2,
+  "genres": [
+   "犯罪",
+   "剧情"
+  ],
+  "director": "汤姆·哈珀",
+  "cast": [
+   "基利安·墨菲",
+   "巴里·基奥恩",
+   "丽贝卡·弗格森",
+   "蒂姆·罗斯",
+   "斯蒂芬·格拉汉姆"
+  ],
+  "runtime": 112,
+  "synopsis": "1940年的伯明翰，在第二次世界大战的混乱中，因疏远已久的儿子卷入一场纳粹阴谋，已离开江湖的黑帮老大托马斯·谢尔比不得不重返伯明翰，拯救家人和国家。",
+  "source": "TMDB",
+  "type": "movie",
+  "poster": "user_media/fc8f26559b1b230d.jpg",
+  "stills": [
+   "user_media/75d0d29af6344289.jpg",
+   "user_media/4e42e83a9b1e33f2.jpg",
+   "user_media/96857d850ce9b477.jpg"
+  ]
  }
 ];
