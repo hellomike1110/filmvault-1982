@@ -10924,36 +10924,6 @@ window.ARCHIVE = [
   ]
  },
  {
-  "id": "m367",
-  "chapter": "missed",
-  "title": "头脑特工队2",
-  "en": "Inside Out 2",
-  "year": 2024,
-  "rating": 7.5,
-  "genres": [
-   "动画",
-   "喜剧",
-   "家庭"
-  ],
-  "director": "凯尔西·曼",
-  "cast": [
-   "艾米·波勒",
-   "玛雅·霍克",
-   "肯辛顿·托尔曼"
-  ],
-  "country": "美国",
-  "runtime": 96,
-  "tagline": "青春风暴来袭，接纳每种情绪",
-  "synopsis": "女孩莱莉迈入十三岁青春期，满怀期待参加高中冰球训练营，大脑总部却突然迎来翻修工程。原本和谐运作的乐乐、忧忧等五位老情绪措手不及，焦焦、慕慕、丧丧与尬尬等全新复杂情绪强势入驻并接管控制台。在焦焦过度掌控下，莱莉陷入前所未有的自我怀疑，老情绪们必须展开冒险夺回平衡。",
-  "type": "movie",
-  "poster": "posters/m367.jpg",
-  "stills": [
-   "stills/m367_1.webp",
-   "stills/m367_2.webp",
-   "stills/m367_3.webp"
-  ]
- },
- {
   "id": "m368",
   "chapter": "missed",
   "title": "梦境",
