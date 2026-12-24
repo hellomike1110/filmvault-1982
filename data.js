@@ -10419,36 +10419,6 @@ window.ARCHIVE = [
   ]
  },
  {
-  "id": "m351",
-  "chapter": "missed",
-  "title": "波西米亚狂想曲",
-  "en": "Bohemian Rhapsody",
-  "year": 2018,
-  "rating": 7.9,
-  "genres": [
-   "传记",
-   "音乐",
-   "剧情"
-  ],
-  "director": "布莱恩·辛格",
-  "cast": [
-   "拉米·马雷克",
-   "露西·宝通",
-   "格威利姆·李"
-  ],
-  "country": "英国 / 美国",
-  "runtime": 134,
-  "tagline": "以狂想燃爆时代，传奇永不谢幕",
-  "synopsis": "1970年代初的伦敦，怀揣音乐激情的机场行李搬运工弗雷迪加入了一支默默无闻的校园乐队，并为其改名“皇后乐队”。凭借前卫大胆的创作理念与极富感染力的舞台魅力，乐队迅速风靡全球，缔造了无数传世金曲。然而名利场的诱惑、内心的孤独与成员间的分歧，也让弗雷迪面临前所未有的人生考验。",
-  "type": "movie",
-  "poster": "posters/m351.jpg",
-  "stills": [
-   "stills/m351_1.webp",
-   "stills/m351_2.webp",
-   "stills/m351_3.webp"
-  ]
- },
- {
   "id": "m352",
   "chapter": "missed",
   "title": "寄生虫",
