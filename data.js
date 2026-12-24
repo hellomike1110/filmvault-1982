@@ -12278,5 +12278,37 @@ window.ARCHIVE = [
    "user_media/e74b73417b459f31.jpg",
    "user_media/e1a6e3f3e0d6e365.jpg"
   ]
+ },
+ {
+  "id": "umy137h6h",
+  "chapter": "tv",
+  "title": "紧急呼救",
+  "en": "9-1-1",
+  "year": 2018,
+  "rating": 8.2,
+  "genres": [
+   "剧情",
+   "犯罪",
+   "动作冒险"
+  ],
+  "director": "莱恩·墨菲",
+  "cast": [
+   "安吉拉·贝塞特 as Athena Grant",
+   "奥利弗·斯塔克 as Evan &#39;Buck&#39; Buckley",
+   "艾莎·辛德斯 as Henrietta &#39;Hen&#39; Wilson",
+   "肯尼斯·崔 as Howard &#39;Chimney&#39; Han",
+   "瑞安·古兹曼 as Eddie Diaz"
+  ],
+  "runtime": null,
+  "synopsis": "这部剧讲述了包括警察、消防员和调遣员在内的急救人员的高压经历，他们遇到的最可怕、令人震惊和惊心动魄的情境。这些急救人员必须努力在拯救最脆弱的人与解决他们自己生活中的问题之间取得平衡。该节目取材于生活中急救人员经常面临的难以预料的、令人紧张却又振奋人心的现实事件。",
+  "run": "2018",
+  "source": "TMDB",
+  "type": "tv",
+  "poster": "user_media/9b08356792a6841c.jpg",
+  "stills": [
+   "user_media/fc2f20061b2c7c2f.jpg",
+   "user_media/ca23dac36544279a.jpg",
+   "user_media/ba6102ace520e93d.jpg"
+  ]
  }
 ];
