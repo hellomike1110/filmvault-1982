@@ -12216,5 +12216,37 @@ window.ARCHIVE = [
    "user_media/9960d6f1319ad78c.jpg",
    "user_media/cabc6c824cebd130.jpg"
   ]
+ },
+ {
+  "id": "umy130l19",
+  "chapter": "tv",
+  "title": "反恐特警组",
+  "en": "S.W.A.T.",
+  "year": 2017,
+  "rating": 8,
+  "genres": [
+   "犯罪",
+   "动作冒险",
+   "剧情"
+  ],
+  "director": "Aaron Rahsaan Thomas",
+  "cast": [
+   "谢默·摩尔 as Daniel &#39;Hondo&#39; Harrelson",
+   "杰伊·哈灵顿 as David &#39;Deacon&#39; Kay",
+   "David Lim as Victor Tan",
+   "帕特里克·圣·埃斯普里特 as Robert &#39;Bob&#39; Hicks",
+   "肯尼斯·约翰逊 as Dominique Luca"
+  ],
+  "runtime": null,
+  "synopsis": "CBS电影改篇剧《反恐特警组S.W.A.T.》改篇自2003年同名电影（那电影其实又改篇自1975年的同名剧集），《反恐特警组》由Sony Pictures TV与CBS TV Studios合作制片，执行制片包括Shawn Ryan﹑Neal H. Morit z﹑ 林诣彬﹑Aaron Rahsaan Thomas。\n\n　　《反恐特警组》由Aaron Rahsaan Thomas编剧﹑林诣彬执导，剧集指会是紧张﹑动作十足的程序剧，讲述一位黑人特警组警督Daniel ‘Hondo’ Harrelson，得分开自己对街头的忠诚及对自己同僚的责任感下，管理一支训练有素，但又被遗弃的新部队，而他们将成为洛杉矶对付罪犯的最后防线。",
+  "run": "2017",
+  "source": "TMDB",
+  "type": "tv",
+  "poster": "user_media/636acaf729ef1d29.jpg",
+  "stills": [
+   "user_media/4c7518d842f5887b.jpg",
+   "user_media/4879e027f4923d24.jpg",
+   "https://media.themoviedb.org/t/p/w500_and_h282_face/6PyppCb7CoShE3WsZKy1xzahG0F.jpg"
+  ]
  }
 ];
