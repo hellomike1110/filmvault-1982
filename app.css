@@ -390,3 +390,10 @@ body{font-size:16px}
 .previewFrames{display:flex;gap:2%}
 .previewFrames img{width:32%;border-radius:8px}
 @media(max-width:520px){#addResults{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.previewBody{display:block}.previewBody img{float:left;margin:0 14px 10px 0}.previewFrames{clear:both}}
+
+@media(max-width:540px){
+ #tabs{display:grid;grid-template-columns:auto auto auto auto;justify-content:stretch;gap:0;padding:3px}
+ #tabs button{padding:8px 1px;font-size:clamp(11px,3.35vw,14px);white-space:nowrap}
+ #tabs button i{display:none}
+}
+@media(max-width:380px){#tabs{grid-template-columns:1fr 1fr;border-radius:18px}#tabs button{font-size:13px;padding:6px 1px}}

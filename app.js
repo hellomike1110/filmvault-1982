@@ -5,12 +5,12 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const GENRES = ['动作','冒险','科幻','奇幻','剧情','喜剧','爱情','悬疑','惊悚','犯罪','战争','历史','传记','动画','家庭','恐怖','灾难','音乐','西部','运动','纪录'];
-const CH = {later:'待观看电视剧',movie:'电影',watched:'已看电影', missed:'待解锁电影', tv:'电视剧'};
-const CH_EN = {later:'TV WATCHLIST',watched:'CHAPTER 1 · WATCHED FILMS', missed:'CHAPTER 3 · WATCHLIST', tv:'CHAPTER 2 · TV SERIES'};
+const CH = {later:'待解锁电视剧',movie:'电影',watched:'已看电影', missed:'待解锁电影', tv:'已看电视剧'};
+const CH_EN = {later:'CHAPTER 4 · TV WATCHLIST',watched:'CHAPTER 1 · WATCHED FILMS', missed:'CHAPTER 3 · FILM WATCHLIST', tv:'CHAPTER 2 · TV SERIES'};
 const CH_DESC = {later:'留到以后看的剧集。',
   watched:'本人与父亲的电影记录合并去重，按上映年份归档。',
   missed:'原有片单和年度影视推荐中还没看过的电影。',
-  tv:'已收藏的电视剧，首播年份与播出跨度一并记录。'
+  tv:'已看过的电视剧，首播年份与播出跨度一并记录。'
 };
 const NOW_YEAR = new Date().getFullYear();
 
@@ -134,7 +134,8 @@ function setupAnnual(){
 const S = {tab: 'all', q: '', years: new Set(), genres: new Set(), sort: 'year-desc'};
 let VISIBLE = [];
 
-function inTab(x) { return S.tab === 'all' || S.tab===x.type || x.chapter === S.tab; }
+const tabChapters={all:['watched','tv','missed','later'],watched:['watched'],tv:['tv'],missed:['missed','later']};
+function inTab(x,tab=S.tab) { return tabChapters[tab].includes(x.chapter); }
 function passFilters(x, skip) {
   const score=+$('#score').value;
   if(score<0?x.rating:score>0&&!(x.rating>=score))return false;
@@ -188,12 +189,12 @@ function render() {
     renderChrome(); return;
   }
   const byYear = S.sort === 'year-desc' || S.sort === 'year-asc';
-  const chapters = S.tab === 'all' ? ['watched', 'tv', 'later', 'missed'] : S.tab==='movie'?['watched','missed']:S.tab==='tv'?['tv','later']:[S.tab];
+  const chapters = tabChapters[S.tab];
   let html = '', idx = 0;
   for (const ch of chapters) {
     const part = list.filter(x => x.chapter === ch);
     if (!part.length) continue;
-    if (S.tab === 'all' || true) html += `<section class="chapter-banner"><div class="eyebrow">${CH_EN[ch]}</div><h2>${CH[ch]} <span class="muted" style="font-size:.55em">${part.length} 部</span></h2><p>${CH_DESC[ch]}</p></section>`;
+    html += `<section class="chapter-banner"><div class="eyebrow">${CH_EN[ch]}</div><h2>${CH[ch]} <span class="muted" style="font-size:.55em">${part.length} 部</span></h2><p>${CH_DESC[ch]}</p></section>`;
     if (byYear && ch === 'watched') {
       const groups = new Map();
       part.forEach(x => { if (!groups.has(x.year)) groups.set(x.year, []); groups.get(x.year).push(x); });
@@ -216,8 +217,8 @@ function renderChrome() {
   // tabs counts
   $$('#tabs button').forEach(b => {
     const t = b.dataset.tab;
-    const n = ITEMS.filter(x => (!S.q || matches(x)) && (t === 'all' || t===x.type || x.chapter === t)).length;
-    b.innerHTML = `${t === 'all' ? '全部' : CH[t]}<i>${n}</i>`;
+    const n = ITEMS.filter(x => (!S.q || matches(x)) && inTab(x,t)).length;
+    b.innerHTML = `${t === 'all' ? '全部' : t==='missed'?'待解锁电影/电视剧':CH[t]}<i>${n}</i>`;
     b.classList.toggle('on', t === S.tab);
   });
   // years
@@ -253,12 +254,12 @@ function renderChrome() {
 function renderHero() {
   const watched = ITEMS.filter(x => x.chapter === 'watched');
   const tv = ITEMS.filter(x => x.chapter === 'tv');
-  const missed = ITEMS.filter(x => x.chapter === 'missed');
+  const missed = ITEMS.filter(x => inTab(x,'missed'));
   const years = ITEMS.map(x => x.year).filter(Boolean);
   const hours = Math.round([...watched].reduce((s, x) => s + (x.runtime || 115), 0) / 60);
   $('#yearSpan').textContent = `${Math.min(...years)}—${Math.max(NOW_YEAR, ...years)}`;
   $('#stats').innerHTML = [
-    [watched.length, '已看电影'], [tv.length, '看过的电视剧'], [missed.length, '待解锁电影'], [hours.toLocaleString(), '小时银幕时光']
+    [watched.length, '已看电影'], [tv.length, '已看电视剧'], [missed.length, '待解锁影视'], [hours.toLocaleString(), '小时银幕时光']
   ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
   const withP = ITEMS.filter(x => x.poster);
   const pick = shuffle([...withP]).slice(0, 32);
