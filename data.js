@@ -10389,36 +10389,6 @@ window.ARCHIVE = [
   ]
  },
  {
-  "id": "m350",
-  "chapter": "missed",
-  "title": "蜘蛛侠：平行宇宙",
-  "en": "Spider-Man: Into the Spider-Verse",
-  "year": 2018,
-  "rating": 8.4,
-  "genres": [
-   "动画",
-   "动作",
-   "科幻"
-  ],
-  "director": "鲍勃·佩尔西凯蒂 / 彼得·拉姆齐 / 罗德尼·罗斯曼",
-  "cast": [
-   "沙梅克·摩尔",
-   "杰克·约翰逊",
-   "海莉·斯坦菲尔德"
-  ],
-  "country": "美国",
-  "runtime": 117,
-  "tagline": "纵身一跃信仰，人人皆可戴面具",
-  "synopsis": "布鲁克林普通少年迈尔斯被一只放射性蜘蛛咬伤后意外获得超能力，还未适应身份转变，便亲眼目睹这个宇宙的蜘蛛侠在阻止反派金并启动粒子对撞机时遇险。时空裂缝由此打开，颓废的中年彼得·帕克、格温等来自不同平行宇宙的蜘蛛侠齐聚一堂，联手帮助迷茫的迈尔斯成长，共同阻止宇宙崩塌。",
-  "type": "movie",
-  "poster": "posters/m350.jpg",
-  "stills": [
-   "stills/m350_1.webp",
-   "stills/m350_2.webp",
-   "stills/m350_3.webp"
-  ]
- },
- {
   "id": "m352",
   "chapter": "missed",
   "title": "寄生虫",
