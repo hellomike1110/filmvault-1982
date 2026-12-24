@@ -10508,36 +10508,6 @@ window.ARCHIVE = [
   ]
  },
  {
-  "id": "m356",
-  "chapter": "missed",
-  "title": "心灵奇旅",
-  "en": "Soul",
-  "year": 2020,
-  "rating": 8.0,
-  "genres": [
-   "动画",
-   "音乐",
-   "奇幻"
-  ],
-  "director": "彼特·道格特",
-  "cast": [
-   "杰米·福克斯",
-   "蒂娜·菲",
-   "格拉汉姆·诺顿"
-  ],
-  "country": "美国",
-  "runtime": 100,
-  "tagline": "活着本身，就是最动人的火花",
-  "synopsis": "热爱爵士乐的中学音乐老师乔伊终于盼来与名伶同台演出的圆梦机会，却在狂喜之际不慎跌入下水道，灵魂意外闯入神秘的“生之来处”。为了重返人间赶上晚间演出，乔伊被迫担任厌世灵魂“22”的导师，帮她寻找渴望降生地球的“火花”。这场阴差阳错的灵魂互换之旅，让两人重新读懂了平凡生活的美好。",
-  "type": "movie",
-  "poster": "posters/m356.jpg",
-  "stills": [
-   "stills/m356_1.webp",
-   "stills/m356_2.webp",
-   "stills/m356_3.webp"
-  ]
- },
- {
   "id": "m357",
   "chapter": "missed",
   "title": "金属之声",
