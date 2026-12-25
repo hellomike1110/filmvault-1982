@@ -12313,5 +12313,36 @@ window.ARCHIVE = [
    "user_media/4cd7f36b1f7d7394.jpg",
    "user_media/a81f5949e119b692.jpg"
   ]
+ },
+ {
+  "id": "umy2yyvam",
+  "chapter": "missed",
+  "title": "哥斯拉",
+  "en": "Godzilla",
+  "year": 2014,
+  "rating": 6.4,
+  "genres": [
+   "动作",
+   "剧情",
+   "科幻"
+  ],
+  "director": "加里斯·爱德华斯",
+  "cast": [
+   "亚伦·泰勒-约翰逊",
+   "伊丽莎白·奥尔森",
+   "朱丽叶·比诺什",
+   "布莱恩·克兰斯顿",
+   "渡边谦"
+  ],
+  "runtime": 123,
+  "synopsis": "15年前，福特·布罗迪与父母生活在日本，父亲乔和母亲桑德拉都在当地一座大型核电站工作。一场突如其来的灾难摧毁了核电站，桑德拉不幸丧生，事故区域随后以核辐射为由被长期封锁。多年来，乔始终怀疑官方公布的事故原因，执着于追查当年的真相。已经长大成人的福特原本拥有了自己的家庭，却因父亲的调查再次回到日本。随着封锁区背后的秘密逐渐浮现，沉睡已久的远古巨兽开始苏醒，而另一头来自海洋深处的庞然大物——哥斯拉，也再次出现在人类面前……",
+  "source": "TMDB",
+  "type": "movie",
+  "poster": "user_media/9d50cf1af31f5a9d.jpg",
+  "stills": [
+   "user_media/974e8f50391e6707.jpg",
+   "user_media/4a757e230aa62efc.jpg",
+   "user_media/e562867611bfd09b.jpg"
+  ]
  }
 ];
