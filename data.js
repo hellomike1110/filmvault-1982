@@ -12283,5 +12283,35 @@ window.ARCHIVE = [
    "user_media/1262e7a989102aaa.jpg",
    "user_media/0cf99af021a5dfde.jpg"
   ]
+ },
+ {
+  "id": "umy2yry2n",
+  "chapter": "missed",
+  "title": "触不可及(美版)",
+  "en": "The Upside",
+  "year": 2019,
+  "rating": 7.1,
+  "genres": [
+   "喜剧",
+   "剧情"
+  ],
+  "director": "尼尔·伯格",
+  "cast": [
+   "凯文·哈特",
+   "布莱恩·克兰斯顿",
+   "妮可·基德曼",
+   "格什菲·法拉哈尼",
+   "Aja Naomi King"
+  ],
+  "runtime": 126,
+  "synopsis": "翻拍自2011年叫好叫座的法国电影《触不可及》（Untouchable），布莱恩·科兰斯顿和凯文·哈特分饰瘫痪的富商Phillip和来自街头的男子Dell，Dell因为有犯罪前科找不到工作，阴差阳错来照顾Phillip，背景天差地别的两人经历了嘀笑皆非的一系列事件后成了令人动容的莫逆之交。",
+  "source": "TMDB",
+  "type": "movie",
+  "poster": "user_media/ff800fb34f25b32b.jpg",
+  "stills": [
+   "user_media/2d19b0df6781cf98.jpg",
+   "user_media/4cd7f36b1f7d7394.jpg",
+   "user_media/a81f5949e119b692.jpg"
+  ]
  }
 ];
