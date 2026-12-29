@@ -12468,5 +12468,34 @@ window.ARCHIVE = [
    "user_media/f433a694d2c7a499.jpg",
    "user_media/49190deba0976274.jpg"
   ]
+ },
+ {
+  "id": "umy8nrl4x",
+  "chapter": "missed",
+  "title": "熔炉",
+  "en": "도가니",
+  "year": 2011,
+  "rating": 8.2,
+  "genres": [
+   "剧情"
+  ],
+  "director": "黄东赫",
+  "cast": [
+   "孔刘",
+   "郑裕美",
+   "金贤秀",
+   "郑仁瑞",
+   "白承焕"
+  ],
+  "runtime": 123,
+  "synopsis": "来自首尔的美术老师姜仁浩为了谋生，来到雾津的一所听障学校任职。初到学校，他便察觉到这里压抑而诡异的气氛，孩子们沉默畏缩，一些学生身上还出现了遭受伤害的痕迹。随着与学生逐渐接触，仁浩发现学校管理层和部分教职人员背后隐藏着令人震惊的秘密。为了保护这些无法为自己发声的孩子，他与人权组织成员徐幼真一起追查真相，却也逐渐发现，阻挡他们的不只是学校内部的黑暗，还有盘根错节的利益与权力关系。一场为受害者讨回公道的艰难抗争由此展开……",
+  "source": "TMDB",
+  "type": "movie",
+  "poster": "user_media/ffbeaef14eb940df.jpg",
+  "stills": [
+   "user_media/90cc8ed895dfa498.jpg",
+   "user_media/317421081941e08c.jpg",
+   "user_media/447cc0302eaa3415.jpg"
+  ]
  }
 ];
