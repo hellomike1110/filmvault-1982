@@ -12286,7 +12286,7 @@ window.ARCHIVE = [
  },
  {
   "id": "umy2yry2n",
-  "chapter": "missed",
+  "chapter": "watched",
   "title": "触不可及(美版)",
   "en": "The Upside",
   "year": 2019,
