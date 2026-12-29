@@ -12344,35 +12344,5 @@ window.ARCHIVE = [
    "user_media/4a757e230aa62efc.jpg",
    "user_media/e562867611bfd09b.jpg"
   ]
- },
- {
-  "id": "umy3wkbuf",
-  "chapter": "later",
-  "title": "英伦式丑闻",
-  "en": "A Very British Scandal",
-  "year": 2021,
-  "rating": 6.7,
-  "genres": [
-   "剧情"
-  ],
-  "director": "Sarah Phelps",
-  "cast": [
-   "克莱尔·福伊 as Margaret Campbell",
-   "保罗·贝坦尼 as Ian Campbell",
-   "朱莉娅·戴维斯 as Maureen Guinness",
-   "理查德·麦凯布 as George Whigham",
-   "Olwen May as Dora"
-  ],
-  "runtime": null,
-  "synopsis": "性、秘密和怀疑——一位公爵夫人在上流社会的离婚事件中公开感到羞耻的真实故事，这场离婚事件席卷了整个国家。第二季将聚焦1963年阿盖尔公爵夫人玛格丽特·坎贝尔的性丑闻故事，玛格丽特在与第二任丈夫离婚时，被拍到与一名未知男子上床，她因此得名“肮脏的公爵夫人”。该剧第二季共3集。",
-  "run": "2021",
-  "source": "TMDB",
-  "type": "tv",
-  "poster": "user_media/456dfab4962b38d2.jpg",
-  "stills": [
-   "user_media/48b6ff4b681290cd.jpg",
-   "user_media/2d6447723536bf45.jpg",
-   "user_media/00ffbcacef50c6f8.jpg"
-  ]
  }
 ];
