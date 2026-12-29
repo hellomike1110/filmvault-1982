@@ -12375,5 +12375,36 @@ window.ARCHIVE = [
    "user_media/217c5767402b837f.jpg",
    "user_media/d8d69d66eac71f14.jpg"
   ]
+ },
+ {
+  "id": "umy8ndxom",
+  "chapter": "later",
+  "title": "黑道家族",
+  "en": "The Sopranos",
+  "year": 1999,
+  "rating": 8.7,
+  "genres": [
+   "犯罪",
+   "剧情"
+  ],
+  "director": "大卫·钱思",
+  "cast": [
+   "詹姆斯·甘多菲尼 as Tony Soprano",
+   "伊迪丝·法尔科 as Carmela Soprano",
+   "​杰米-林恩·西格勒 as Meadow Soprano",
+   "罗伯特·伊勒 as A.J. Soprano",
+   "洛林·布拉科 as Jennifer Melfi"
+  ],
+  "runtime": null,
+  "synopsis": "本剧呈现黑手党生活、美国家庭、意裔美国人社群、暴力支配的世界与道德的灰色地带。由詹姆士·甘多费尼（James Gandolfini）、萝兰·布雷柯（Lorraine Bracco）、艾迪·法柯（Edie Falco）及麦克·英普雷欧里（Michael Imperioli）领衔主演。剧情的主线围绕在东尼·沙普蓝诺（甘多费尼饰）的家庭与自己所领导的犯罪组织的各式矛盾与冲突。",
+  "run": "1999",
+  "source": "TMDB",
+  "type": "tv",
+  "poster": "user_media/e262bd19f90c8169.jpg",
+  "stills": [
+   "user_media/c5c6f8e3872197ef.jpg",
+   "user_media/f8f7531ac572fc04.jpg",
+   "user_media/2cc5b538606a78b3.jpg"
+  ]
  }
 ];
