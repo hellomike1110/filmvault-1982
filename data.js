@@ -12344,5 +12344,36 @@ window.ARCHIVE = [
    "user_media/4a757e230aa62efc.jpg",
    "user_media/e562867611bfd09b.jpg"
   ]
+ },
+ {
+  "id": "umy8ncwbe",
+  "chapter": "later",
+  "title": "风骚律师",
+  "en": "Better Call Saul",
+  "year": 2015,
+  "rating": 8.7,
+  "genres": [
+   "犯罪",
+   "剧情"
+  ],
+  "director": "文斯·吉利根",
+  "cast": [
+   "鲍勃·奥登科克 as Jimmy McGill",
+   "乔纳森·班克斯 as Mike Ehrmantraut",
+   "蕾亚·塞洪 as Kim Wexler",
+   "帕特里克·法比安 as Howard Hamlin",
+   "迈克尔·曼多 as Nacho Varga"
+  ],
+  "runtime": null,
+  "synopsis": "名不见经传的律师吉米·麦吉尔是如何转变成备受道德谴责的大律师索尔·古德曼的？",
+  "run": "2015",
+  "source": "TMDB",
+  "type": "tv",
+  "poster": "user_media/f6217dfa54a16824.jpg",
+  "stills": [
+   "user_media/a75a6e92b71f409f.jpg",
+   "user_media/217c5767402b837f.jpg",
+   "user_media/d8d69d66eac71f14.jpg"
+  ]
  }
 ];
