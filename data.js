@@ -12497,5 +12497,35 @@ window.ARCHIVE = [
    "user_media/317421081941e08c.jpg",
    "user_media/447cc0302eaa3415.jpg"
   ]
+ },
+ {
+  "id": "umy8nx229",
+  "chapter": "later",
+  "title": "最后生还者",
+  "en": "The Last of Us",
+  "year": 2023,
+  "rating": 8.4,
+  "genres": [
+   "剧情"
+  ],
+  "director": "尼尔·德鲁克曼",
+  "cast": [
+   "贝拉·拉姆齐 as Ellie Williams",
+   "佩德罗·帕斯卡 as Joel Miller和Joel Miller (uncredited)",
+   "加布里埃尔·鲁纳 as Tommy Miller",
+   "伊莎贝拉·莫塞德 as Dina",
+   "扬·马齐诺 as Jesse"
+  ],
+  "runtime": null,
+  "synopsis": "在现代文明被摧毁的二十年后，人类因现代传染病而面临绝种危机，幸存的人类为了生存自相残杀。中年男性走私犯乔尔（佩德罗·帕斯卡 饰）为了完成“火萤”组织首领玛琳（梅尔·丹德里奇 饰）的托付，带着14岁少女艾莉（贝拉·拉姆齐 饰）一同踏出由军队保护的疫情隔离区，穿越化为废墟丛林的大都会。面对病毒感染变种人类与其他幸存者集团威胁，展开了一场改变两人一生的深刻旅程。",
+  "run": "2023",
+  "source": "TMDB",
+  "type": "tv",
+  "poster": "user_media/57ff6ab7c3e60a50.jpg",
+  "stills": [
+   "user_media/889b6b79a979f890.jpg",
+   "user_media/d037c5fb52ff65b8.jpg",
+   "user_media/9879eec4558eb1b8.jpg"
+  ]
  }
 ];
