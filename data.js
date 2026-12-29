@@ -8876,7 +8876,7 @@ window.ARCHIVE = [
  },
  {
   "id": "m298",
-  "chapter": "missed",
+  "chapter": "watched",
   "title": "美丽人生",
   "en": "Life Is Beautiful",
   "year": 1997,
