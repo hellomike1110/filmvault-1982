@@ -12406,5 +12406,36 @@ window.ARCHIVE = [
    "user_media/f8f7531ac572fc04.jpg",
    "user_media/2cc5b538606a78b3.jpg"
   ]
+ },
+ {
+  "id": "umy8nei2r",
+  "chapter": "later",
+  "title": "火线",
+  "en": "The Wire",
+  "year": 2002,
+  "rating": 8.6,
+  "genres": [
+   "犯罪",
+   "剧情"
+  ],
+  "director": "David Simon",
+  "cast": [
+   "多米尼克·韦斯特 as Jimmy McNulty",
+   "兰斯·莱迪克 as Cedric Daniels",
+   "索尼娅·索恩 as Kima Greggs",
+   "温德尔·皮尔斯 as Bunk Moreland",
+   "迪尔德丽·罗夫乔 as Rhonda Pearlman"
+  ],
+  "runtime": null,
+  "synopsis": "巴尔的摩的毒品集中地，巴克斯戴尔贩毒集团被卷入一宗谋杀案中，吉米·麦克纳提受命组织一个由杀人犯和贩毒者组成的团队，来对付毒品头子阿文。阿文有一群忠心耿耿的拥护者，而且眼线众多。得到密报后，他们一方面装作与政府合作，另一方面暗中与对手奥尔玛较劲，奥尔玛曾经抢夺过阿文的毒品，并转手倒卖。调查监督员德里克·丹尼尔斯此时正面临因受贿被调查的麻烦。",
+  "run": "2002",
+  "source": "TMDB",
+  "type": "tv",
+  "poster": "user_media/8234bfbf781f974f.jpg",
+  "stills": [
+   "user_media/ae3419065278634d.jpg",
+   "user_media/475556220cfe50ae.jpg",
+   "user_media/4c351b4fad9750ce.jpg"
+  ]
  }
 ];
