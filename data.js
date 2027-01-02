@@ -12528,5 +12528,38 @@ window.ARCHIVE = [
    "user_media/d037c5fb52ff65b8.jpg",
    "user_media/9879eec4558eb1b8.jpg"
   ]
+ },
+ {
+  "id": "umyed6jhu",
+  "chapter": "later",
+  "title": "信号",
+  "en": "시그널",
+  "year": 2016,
+  "rating": 8.1,
+  "genres": [
+   "犯罪",
+   "悬疑",
+   "Sci-Fi & Fantasy",
+   "剧情"
+  ],
+  "director": "金恩喜",
+  "cast": [
+   "李帝勋 as Park Hae-young",
+   "金憓秀 as Cha Soo-hyun",
+   "赵震雄 as Lee Jae-han",
+   "林华映 as Cha Soo-min",
+   "金元海 as Kim Gye-chul"
+  ],
+  "runtime": null,
+  "synopsis": "一台连接过去与现在的老式无线电，让生活在不同时代的刑警取得联系。他们跨越时空追查陈年悬案，试图揭开真相、改变命运。",
+  "run": "2016",
+  "source": "TMDB",
+  "type": "tv",
+  "poster": "user_media/1bfedfc81d325f29.jpg",
+  "stills": [
+   "user_media/79242406b4a33f8f.jpg",
+   "user_media/2c11dc3196f9810a.jpg",
+   "user_media/6bfc7f7e14074c95.jpg"
+  ]
  }
 ];
